@@ -1,0 +1,7426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zscaler Endpoint AI Security ｜ Managed Configs 判定ワークショップ</title>
+<style>:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#1e293b; --ink2:#475569; --ink3:#64748b;
+  --line:#e2e8f0; --line2:#cbd5e1;
+  --brand:#0b4f8a; --brand2:#0f6cbd; --brandSoft:#e8f1fb; --navy:#0a2540;
+  --yes:#15803d; --yesBg:#dcfce7; --no:#b91c1c; --noBg:#fee2e2;
+  --tbd:#b45309; --tbdBg:#fef3c7; --und:#94a3b8;
+  --crit:#b91c1c; --high:#c2410c; --med:#a16207; --struct:#475569;
+  --radius:10px; --shadow:0 1px 2px rgba(15,23,42,.06),0 2px 8px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1480px;margin:0 auto;padding:0 28px}
+header.top{background:linear-gradient(120deg,var(--navy) 0%,#0b3a66 55%,var(--brand2) 100%);color:#fff;padding:26px 0 22px}
+.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em}
+.top .sub{margin-top:4px;color:#cfe0f3;font-size:13px}
+.top .row{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:10px;margin-top:16px}
+.meta label{display:block;font-size:11px;color:#b9d0ea;margin-bottom:3px;letter-spacing:.04em}
+.meta input{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:7px 10px;color:#fff;outline:none}
+.meta input::placeholder{color:#9db7d4}
+.meta input:focus{background:rgba(255,255,255,.18);border-color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:620px}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--brand2);color:var(--brand2)}
+.top .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.top .btn:hover{background:#fff;color:var(--brand)}
+.top .btn.danger:hover{color:var(--no)}
+.saved{font-size:12px;color:#b9d0ea;margin-top:8px;text-align:right}
+.dash{margin-top:-1px;padding:20px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:.15s}
+.card:hover{border-color:var(--line2);transform:translateY(-1px)}
+.card .k{font-size:12px;color:var(--ink3);font-weight:600}
+.card .v{font-size:28px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.card .p{font-size:12px;color:var(--ink3)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--brand))}
+.card.total{--c:var(--navy)} .card.yes{--c:var(--yes)} .card.no{--c:var(--no)} .card.tbd{--c:var(--tbd)} .card.und{--c:var(--und)}
+.card.active{outline:2px solid var(--c);outline-offset:-1px}
+.progress{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow)}
+.progress .lbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);margin-bottom:7px;gap:12px;flex-wrap:wrap}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#eef2f7}
+.bar span{display:block;height:100%;transition:width .3s}
+.bar .yes{background:var(--yes)} .bar .no{background:var(--no)} .bar .tbd{background:var(--tbd)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink3);margin-top:7px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.filters{position:sticky;top:0;z-index:20;background:rgba(245,247,250,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 0 10px;margin-top:14px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font-size:12.5px;display:inline-flex;gap:6px;align-items:center;transition:.15s}
+.pill:hover{border-color:var(--brand2)}
+.pill .n{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.pill .mini{width:34px;height:4px;border-radius:9px;background:#e5eaf1;overflow:hidden;display:inline-block}
+.pill .mini b{display:block;height:100%;background:var(--yes)}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pill.on .n{color:#cfe0f3}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;border:1px solid var(--line2);border-radius:8px;padding:8px 12px 8px 32px;background:#fff;outline:none}
+.search input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px var(--brandSoft)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink3)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:7px 10px;font-size:12.5px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--brandSoft);color:var(--brand);font-weight:700}
+.seglbl{font-size:11px;color:var(--ink3);margin-right:-4px}
+.toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #f3d27a;background:#fffbeb;color:#92400e;border-radius:8px;padding:7px 11px;cursor:pointer;font-size:12.5px;font-weight:600}
+.toggle.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.bulkbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px;font-size:12.5px;color:var(--ink2)}
+.bulkbar .count{font-weight:700;color:var(--ink)}
+.sbtn{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px;cursor:pointer}
+.sbtn:hover{border-color:var(--brand2);color:var(--brand2)}
+.sbtn.yes:hover{border-color:var(--yes);color:var(--yes)}
+.sbtn.no:hover{border-color:var(--no);color:var(--no)}
+.sbtn.tbd:hover{border-color:var(--tbd);color:var(--tbd)}
+main{padding:16px 0 60px}
+section.cat{margin-top:22px}
+.cathead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--brand);padding-bottom:6px}
+.cathead h2{margin:0;font-size:18px;color:var(--navy)}
+.cathead .jp{font-size:13px;color:var(--ink2)}
+.cathead .stat{margin-left:auto;font-size:12px;color:var(--ink3)}
+.catnote{margin:10px 0 0;background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--brand2);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--ink2)}
+.catnote code,.desc code,.q code{background:#eef2f7;border-radius:4px;padding:0 4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;color:#0b3a66}
+.ops{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ops span{background:#fff;border:1px solid var(--line2);border-radius:5px;padding:1px 7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+.grp{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.grphead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;flex-wrap:wrap}
+.grphead .chev{transition:transform .2s;color:var(--ink3);font-size:12px;width:12px}
+.grp.collapsed .chev{transform:rotate(-90deg)}
+.grp.collapsed .grpbody{display:none}
+.grphead h3{margin:0;font-size:14.5px;color:var(--ink)}
+.grphead .gc{font-size:12px;color:var(--ink3)}
+.grphead .gbulk{margin-left:auto;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.grphead .gbulk .t{font-size:11.5px;color:var(--ink3);margin-right:2px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:11.5px;color:var(--ink3);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;letter-spacing:.02em}
+td{padding:10px;border-bottom:1px solid #eef2f7;vertical-align:top}
+tr:last-child td{border-bottom:0}
+col.c-id{width:74px} col.c-name{width:22%} col.c-desc{width:24%} col.c-q{width:24%} col.c-dec{width:210px} col.c-note{width:auto}
+tr.item:hover td{background:#fafcff}
+tr.item.d-yes td:first-child{box-shadow:inset 4px 0 0 var(--yes)}
+tr.item.d-no td:first-child{box-shadow:inset 4px 0 0 var(--no)}
+tr.item.d-tbd td:first-child{box-shadow:inset 4px 0 0 var(--tbd)}
+.iid{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--ink3)}
+.nm{font-weight:650;color:var(--ink);word-break:break-word}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.b{font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px;letter-spacing:.03em;border:1px solid}
+.b.critical{color:var(--crit);border-color:#fecaca;background:#fef2f2}
+.b.high{color:var(--high);border-color:#fed7aa;background:#fff7ed}
+.b.medium{color:var(--med);border-color:#fde68a;background:#fefce8}
+.b.struct{color:var(--struct);border-color:var(--line2);background:#f8fafc}
+.b.core{color:#92400e;border-color:#fcd34d;background:#fffbeb}
+.b.core.top{color:#fff;border-color:#d97706;background:#d97706}
+.b.po{color:#6d28d9;border-color:#ddd6fe;background:#f5f3ff}
+.desc,.q{font-size:13px;color:var(--ink2);word-break:break-word}
+.q{color:var(--ink)}
+.dec{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.dec button{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:5px 4px;font-size:11.5px;cursor:pointer;transition:.12s;line-height:1.35}
+.dec button:hover{border-color:var(--ink3)}
+.dec button.yes.on{background:var(--yes);border-color:var(--yes);color:#fff}
+.dec button.no.on{background:var(--no);border-color:var(--no);color:#fff}
+.dec button.tbd.on{background:var(--tbd);border-color:var(--tbd);color:#fff}
+.dec button.yes:not(.on):hover{color:var(--yes);border-color:var(--yes)}
+.dec button.no:not(.on):hover{color:var(--no);border-color:var(--no)}
+.dec button.tbd:not(.on):hover{color:var(--tbd);border-color:var(--tbd)}
+.decprint{display:none}
+textarea.note{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px;background:#fcfdff;outline:none}
+textarea.note:focus{border-color:var(--brand2);box-shadow:0 0 0 3px var(--brandSoft);background:#fff}
+.noteprint{display:none;white-space:pre-wrap;font-size:12px}
+.empty{text-align:center;color:var(--ink3);padding:40px;background:#fff;border:1px dashed var(--line2);border-radius:var(--radius);margin-top:20px;display:none}
+mark{background:#fde68a;color:inherit;border-radius:2px;padding:0 1px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{color:var(--ink3);font-size:12px;padding:20px 0 40px;border-top:1px solid var(--line)}
+.printhead{display:none}
+@media (max-width:1100px){.cards{grid-template-columns:repeat(3,1fr)} col.c-desc,col.c-q{width:20%}}
+@media (max-width:760px){.meta{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)} table,tbody,tr,td{display:block} thead{display:none} td{border:0;padding:6px 12px} tr.item{border-bottom:1px solid var(--line);padding:6px 0}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:10.5px}
+  .wrap{max-width:none;padding:0}
+  header.top,.filters,.actions,.gbulk,.chev,.noprint,.toast{display:none!important}
+  .printhead{display:block;border-bottom:2px solid #0b4f8a;margin-bottom:8px;padding-bottom:6px}
+  .printhead h1{font-size:16px;margin:0;color:#0a2540}
+  .printhead div{font-size:11px;color:#475569}
+  .card{box-shadow:none;padding:6px 10px}.card .v{font-size:18px}
+  .progress{box-shadow:none}
+  .grp{box-shadow:none;break-inside:auto;border-color:#cbd5e1}
+  .grp.collapsed .grpbody{display:block}
+  tr{break-inside:avoid}
+  td,th{padding:4px 6px}
+  .dec{display:none}.decprint{display:inline-block;font-weight:700}
+  textarea.note{display:none}.noteprint{display:block}
+  col.c-dec{width:90px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ---- 追加スタイル（3ワークショップ共通） ---- */
+.tooltabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line2)}
+.tooltab{border:1px solid var(--line2);background:#fff;border-radius:9px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:650;display:inline-flex;flex-direction:column;gap:2px;transition:.15s;text-align:left;min-width:120px}
+.tooltab:hover{border-color:var(--brand2)}
+.tooltab .tn{font-size:11px;font-weight:500;color:var(--ink3);font-variant-numeric:tabular-nums}
+.tooltab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tooltab.on .tn{color:#b9d0ea}
+.tooltab .tbar{height:3px;border-radius:9px;background:#e5eaf1;overflow:hidden;display:block}
+.tooltab.on .tbar{background:rgba(255,255,255,.25)}
+.tooltab .tbar b{display:block;height:100%;background:var(--yes)}
+.b.tool{color:#0b3a66;border-color:#bcd3ee;background:#eef5fd}
+.b.ty{color:var(--struct);border-color:var(--line2);background:#f8fafc;font-weight:600}
+.spec{font-size:12.5px;color:var(--ink);word-break:break-word;background:#f8fafc;border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.spec .df{display:block;margin-top:3px;color:var(--ink3);font-size:12px}
+input.val{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12.5px;background:#fcfdff;outline:none;margin-bottom:5px}
+input.val:focus{border-color:var(--brand2);box-shadow:0 0 0 3px var(--brandSoft);background:#fff}
+.valprint{display:none;font-size:12px;font-weight:700;color:var(--brand)}
+col.c-spec{width:17%}
+col.c-name{width:17%}
+col.c-desc{width:19%}
+col.c-q{width:19%}
+.dec button{font-size:11px}
+@media print{.tooltabs{display:none!important} input.val{display:none} .valprint{display:block} col.c-spec{width:14%}}
+@media (max-width:1100px){col.c-spec{width:16%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <h1>Managed Configs 判定ワークショップ</h1>
+        <div class="sub">Zscaler Endpoint AI Security ｜ テナント「Terutoshi Ono - Demo」 /policies/managed-configs から全量抽出（閲覧のみ・設定変更なし）｜ 全5ツール・<span id="hdrTotal"></span>項目</div>
+        <div class="meta">
+          <div><label for="mCustomer">顧客名 / 案件名</label><input id="mCustomer" placeholder="例：〇〇株式会社 Claude Code全社展開"></div>
+          <div><label for="mDate">ディスカッション日</label><input id="mDate" type="date"></div>
+          <div><label for="mAttendees">参加者</label><input id="mAttendees" placeholder="例：CIO室 〇〇様、情報セキュリティ部 〇〇様"></div>
+        </div>
+      </div>
+      <div>
+        <div class="actions">
+          <button class="btn" id="bCsv" title="UTF-8 BOM付きCSV（Excel対応）">CSVエクスポート</button>
+          <button class="btn" id="bMd">Markdown議事録</button>
+          <button class="btn" id="bMdCopy">議事録をコピー</button>
+          <button class="btn" id="bJson">JSON保存</button>
+          <button class="btn" id="bJsonIn">JSON読み込み</button>
+          <button class="btn" id="bPrint">印刷 / PDF</button>
+          <button class="btn danger" id="bReset">回答リセット</button>
+          <input type="file" id="fJson" accept=".json,application/json" hidden>
+        </div>
+        <div class="saved" id="savedAt">ブラウザ（localStorage）に自動保存されます</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="printhead"><h1>Managed Configs 判定結果</h1><div id="printMeta"></div></div>
+  <div class="dash">
+    <div class="cards">
+      <div class="card total" data-dec="all"><div class="k">総項目数</div><div class="v" id="cTotal">0</div><div class="p" id="pTotal"></div></div>
+      <div class="card yes" data-dec="yes"><div class="k">Yes（設定する／配布する）</div><div class="v" id="cYes">0</div><div class="p" id="pYes"></div></div>
+      <div class="card no" data-dec="no"><div class="k">No（既定のまま／不要）</div><div class="v" id="cNo">0</div><div class="p" id="pNo"></div></div>
+      <div class="card tbd" data-dec="tbd"><div class="k">要検討</div><div class="v" id="cTbd">0</div><div class="p" id="pTbd"></div></div>
+      <div class="card und" data-dec="none"><div class="k">未定</div><div class="v" id="cUnd">0</div><div class="p" id="pUnd"></div></div>
+    </div>
+    <div class="progress">
+      <div class="lbl"><span>判定進捗：<b id="progTxt"></b></span><span id="coreTxt"></span></div>
+      <div class="bar"><span class="yes" id="bYes"></span><span class="no" id="bNo"></span><span class="tbd" id="bTbd"></span></div>
+      <div class="legend"><span><i style="background:var(--yes)"></i>Yes（設定する／配布する）</span><span><i style="background:var(--no)"></i>No（既定のまま／不要）</span><span><i style="background:var(--tbd)"></i>要検討</span><span><i style="background:#eef2f7;border:1px solid #cbd5e1"></i>未定</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="filters">
+  <div class="wrap">
+    <div class="tooltabs" id="toolTabs" style="display:none"></div>
+    <div class="pills" id="pills"></div>
+    <div class="ctrl">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="キーワード検索（項目名・入力形式・動作説明・確認ポイント・メモ）">
+      </div>
+      <span class="seglbl">入力形式</span>
+      <div class="seg" id="segType"></div>
+      <span class="seglbl">判定</span>
+      <div class="seg" id="segDec">
+        <button data-v="all" class="on">すべて</button><button data-v="none">未定</button><button data-v="yes">設定する</button><button data-v="no">既定のまま／不要</button><button data-v="tbd">要検討</button>
+      </div>
+      <button class="toggle" id="tCore" title="Claude Code全社展開（許可したSkill・外部MCP・ツール以外をブロック／個人テナント利用防止）に直結する注目項目のみ表示">Claude Code統制コアのみ <span id="coreN"></span></button>
+      <button class="toggle" id="tTop" title="統制コアのうち「最終ゴール直結」「最重要」だけに絞り込み">さらに最優先のみ（最終ゴール直結＋最重要） <span id="topN"></span></button>
+    </div>
+    <div class="bulkbar">
+      <span>表示中 <span class="count" id="visN">0</span> 件</span>
+      <span style="color:var(--line2)">｜</span>
+      <span>表示中を一括：</span>
+      <button class="sbtn yes" data-bulk="yes">設定する</button>
+      <button class="sbtn no" data-bulk="no">既定のまま／不要</button>
+      <button class="sbtn tbd" data-bulk="tbd">要検討</button>
+      <button class="sbtn" data-bulk="">未定に戻す</button>
+      <span style="color:var(--line2)">｜</span>
+      <button class="sbtn" id="bExpand">すべて展開</button>
+      <button class="sbtn" id="bCollapse">すべて折りたたむ</button>
+      <button class="sbtn" id="bClearF">絞り込み解除</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="content"></div>
+  <div class="empty" id="empty">条件に一致する項目がありません。絞り込みを解除してください。</div>
+</main>
+<footer class="wrap">
+  出典：Zscaler Endpoint AI Security 管理画面「Managed Configs」（テナント：Terutoshi Ono - Demo）の実画面から抽出（閲覧のみ・設定変更なし）。顧客確認用ポイントは案件（Claude Code全社展開）向けの論点整理（提案者作成）です。<br>
+  本ファイルは外部通信なし・完全オフラインで動作します。判定・決定値・メモはブラウザに自動保存され、CSV／JSON／Markdownで持ち帰れます。
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+var CFG = {
+ "title": "Managed Configs",
+ "path": "/policies/managed-configs",
+ "subsuffix": "全5ツール・",
+ "yes": "Yes（設定する／配布する）",
+ "no": "No（既定のまま／不要）",
+ "yesS": "設定する",
+ "noS": "既定のまま／不要",
+ "footer": "出典：Zscaler Endpoint AI Security 管理画面「Managed Configs」（テナント：Terutoshi Ono - Demo）の実画面から抽出（閲覧のみ・設定変更なし）。顧客確認用ポイントは案件（Claude Code全社展開）向けの論点整理（提案者作成）です。",
+ "schema": "zscaler-managed-configs-workshop/v1",
+ "lsKey": "zscaler_managed_configs_workshop_v1",
+ "filePrefix": "Managed_Configs",
+ "totalNote": "5ツール",
+ "types": {
+  "T": "トグル",
+  "S": "選択",
+  "N": "テキスト・数値",
+  "L": "リスト・複数行",
+  "G": "複合・その他"
+ },
+ "cats": [
+  {
+   "key": "共通:OVERVIEW",
+   "label": "概要・共通General",
+   "jp": "全ツール共通：概要とGeneralタブ（Name / Priority / Enabled / Assignment / Exclusions）",
+   "note": "全5ツールのManaged Configに共通する項目です。「Author every AI agent's own managed settings in one place, delivered to enrolled devices.」",
+   "tool": "共通",
+   "short": "共通"
+  },
+  {
+   "key": "共通:ASSIGN",
+   "label": "Assignment・Exclusions（共通）",
+   "jp": "全ツール共通：配布対象と除外",
+   "note": "誰（どのデバイス）に配布するかを決めます。対象を選ばないと、どのデバイスにも配布されません。",
+   "tool": "共通",
+   "short": "共通"
+  },
+  {
+   "key": "CC:GENERAL",
+   "label": "1. General",
+   "jp": "Claude Code タブ1：General",
+   "note": "共通 General タブ（Name / Priority / Enabled / Assignment / Exclusions）です。詳細は「共通」ツールの項目を参照してください。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:NETWORK",
+   "label": "2. Network",
+   "jp": "Claude Code タブ2：Network",
+   "note": "接続先（LLMゲートウェイ）、プロキシ、Remote Control の無効化です。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:PERMISSIONS",
+   "label": "3. Permissions",
+   "jp": "Claude Code タブ3：Permissions",
+   "note": "ツール実行の許可・拒否・確認ルールと権限モードの統制です。「許可したツール以外をブロック」の中心タブです。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:SANDBOX",
+   "label": "4. Sandbox",
+   "jp": "Claude Code タブ4：Sandbox",
+   "note": "サンドボックスの有効化、ファイル／ネットワークの境界、認証情報の保護など最大のタブです。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:MCP",
+   "label": "5. MCP servers",
+   "jp": "Claude Code タブ5：MCP servers",
+   "note": "「許可した外部MCP以外をブロック」の中心タブです。管理MCPの許可／拒否、プロジェクトMCPの承認、claude.aiコネクタの扱いを決めます。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:HOOKS",
+   "label": "6. Hooks",
+   "jp": "Claude Code タブ6：Hooks",
+   "note": "カスタムHookと、Hook／動的ワークフローの管理設定です。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:PLUGINS",
+   "label": "7. Plugins & marketplaces",
+   "jp": "Claude Code タブ7：Plugins & marketplaces",
+   "note": "Skill・Agent・Hook・MCPの供給源（プラグイン／マーケットプレイス）を管理するタブです。「許可したSkill以外をブロック」の中心です。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:AUTH",
+   "label": "8. Authentication",
+   "jp": "Claude Code タブ8：Authentication",
+   "note": "利用できるAPIプロバイダーとログイン方式の固定です。「個人テナントの利用防止」の中心タブです。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:MODEL",
+   "label": "9. Model",
+   "jp": "Claude Code タブ9：Model",
+   "note": "利用可能モデルの制限、既定モデル、コスト・性能設定です。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:UPDATES",
+   "label": "10. Updates",
+   "jp": "Claude Code タブ10：Updates",
+   "note": "Claude Code 本体の更新チャネルとバージョン範囲の固定です。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:SESSIONS",
+   "label": "11. Sessions & memory",
+   "jp": "Claude Code タブ11：Sessions & memory",
+   "note": "セッション履歴の保持、メモリ、指示、コンパクションなどの設定です。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:GIT",
+   "label": "12. Git & environment",
+   "jp": "Claude Code タブ12：Git & environment",
+   "note": "環境変数、Git関連の帰属表記など。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:TERMINAL",
+   "label": "13. Terminal & display",
+   "jp": "Claude Code タブ13：Terminal & display",
+   "note": "表示・入力体験に関する設定です。多くは利便性設定のため、既定のままで問題ないか確認します。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:REMOTE",
+   "label": "14. Remote & notifications",
+   "jp": "Claude Code タブ14：Remote & notifications",
+   "note": "通知とリモート接続（Remote Control / SSH / クラウドセッション）関連の設定です。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CC:INTERFACE",
+   "label": "15. Interface & advanced",
+   "jp": "Claude Code タブ15：Interface & advanced",
+   "note": "出力スタイル、ブラウザ・ツール、設定ソースの結合方法など。",
+   "tool": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "CD:GENERAL",
+   "label": "1. General",
+   "jp": "Claude Desktop タブ1：General",
+   "note": "共通 General タブです。",
+   "tool": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "CD:CONNECTION",
+   "label": "2. Connection",
+   "jp": "Claude Desktop タブ2：Connection（プロバイダ別認証を含む）",
+   "note": "推論プロバイダ、認証方式、モデル、ネットワークプロキシ、ワークスペースVMネットワークを設定します。「個人アカウント／個人テナントの利用防止」に関わるタブです。",
+   "tool": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "CD:WORKSPACE",
+   "label": "3. Workspace restrictions",
+   "jp": "Claude Desktop タブ3：Workspace restrictions",
+   "note": "利用できる機能（Cowork／Code／Chat）、Codeサーフェス、各種制限、ブラウザ、ツール、データインポートを制御します。",
+   "tool": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "CD:CONNECTORS",
+   "label": "4. Connectors & extensions",
+   "jp": "Claude Desktop タブ4：Connectors & extensions",
+   "note": "デスクトップ拡張・MCP・M365連携の許可と管理です。",
+   "tool": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "CD:TELEMETRY",
+   "label": "5. Telemetry & updates",
+   "jp": "Claude Desktop タブ5：Telemetry & updates",
+   "note": "テレメトリの送信制御、OpenTelemetry、アップデート方針です。",
+   "tool": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "CD:USAGE",
+   "label": "6. Usage limits",
+   "jp": "Claude Desktop タブ6：Usage limits",
+   "note": "使用量上限とセッションの保持期間です。",
+   "tool": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "CD:APPEARANCE",
+   "label": "7. Appearance",
+   "jp": "Claude Desktop タブ7：Appearance",
+   "note": "表示・バナー・表示名など。",
+   "tool": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "CD:PLUGINS",
+   "label": "8. Plugins & skills",
+   "jp": "Claude Desktop タブ8：Plugins & skills",
+   "note": "組織プラグイン、マーケットプレイス、共有エンドポイントです。",
+   "tool": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "CD:SOURCE",
+   "label": "9. Source",
+   "jp": "Claude Desktop タブ9：Source",
+   "note": "設定の取得元です。",
+   "tool": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "CX:GENERAL",
+   "label": "1. General",
+   "jp": "Codex タブ1：General",
+   "note": "共通 General タブです（Form / TOML 切替）。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CX:WEB",
+   "label": "2. Web & network",
+   "jp": "Codex タブ2：Web & network",
+   "note": "Web検索モード、デスクトップアプリの宛先制限、サンドボックスネットワーク要件です。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CX:APPROVALS",
+   "label": "3. Approvals & sandbox",
+   "jp": "Codex タブ3：Approvals & sandbox",
+   "note": "承認ポリシーとサンドボックスモードの許可範囲です。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CX:EXEC",
+   "label": "4. Execution & permissions",
+   "jp": "Codex タブ4：Execution & permissions",
+   "note": "シェル実行とパーミッションプロファイルです。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CX:MODEL",
+   "label": "5. Model defaults",
+   "jp": "Codex タブ5：Model defaults",
+   "note": "モデル・プロバイダ・指示の既定値です。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CX:MCP",
+   "label": "6. MCP, plugins & apps",
+   "jp": "Codex タブ6：MCP, plugins & apps",
+   "note": "MCP・マーケットプレイス・アプリの要件です。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CX:HOOKS",
+   "label": "7. Hooks",
+   "jp": "Codex タブ7：Hooks",
+   "note": "Hookの定義と管理Hookの強制です。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CX:SIGNIN",
+   "label": "8. Sign-in",
+   "jp": "Codex タブ8：Sign-in",
+   "note": "認証方式・許可ワークスペースの制御です。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CX:DATA",
+   "label": "9. Data & features",
+   "jp": "Codex タブ9：Data & features",
+   "note": "フィードバック、Browser/Computer Use、データ所在、機能要件です。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CX:FILES",
+   "label": "10. Files & updates",
+   "jp": "Codex タブ10：Files & updates",
+   "note": "ファイル／ログ保存先とアップデートです。",
+   "tool": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "CU:GENERAL",
+   "label": "1. General",
+   "jp": "Cursor タブ1：General（Agent 0.5.114+）",
+   "note": "共通 General タブです。スコープは Editor / CLI / Editor + CLI に分かれます。",
+   "tool": "Cursor",
+   "short": "CU"
+  },
+  {
+   "key": "CU:EDITOR",
+   "label": "2. Editor policies",
+   "jp": "Cursor タブ2：Editor policies（Editor）",
+   "note": "Editor向けポリシーです。Windows/Linuxはエージェント経由、macOSはMDM経由で適用されます。",
+   "tool": "Cursor",
+   "short": "CU"
+  },
+  {
+   "key": "CU:AUTORUN",
+   "label": "3. Auto-run",
+   "jp": "Cursor タブ3：Auto-run（Editor + CLI）",
+   "note": "自動実行の許可リストと自動レビューです。",
+   "tool": "Cursor",
+   "short": "CU"
+  },
+  {
+   "key": "CU:SANDBOX",
+   "label": "4. Sandbox",
+   "jp": "Cursor タブ4：Sandbox（Editor + CLI）",
+   "note": "サンドボックスモードとパス・ネットワークの制御です。",
+   "tool": "Cursor",
+   "short": "CU"
+  },
+  {
+   "key": "CU:CLI",
+   "label": "5. CLI",
+   "jp": "Cursor タブ5：CLI（CLI）",
+   "note": "Cursor CLI向けの許可／拒否リスト、承認モード、サンドボックス上書きです。",
+   "tool": "Cursor",
+   "short": "CU"
+  },
+  {
+   "key": "GH:GENERAL",
+   "label": "1. General",
+   "jp": "GitHub Copilot タブ1：General（Agent 0.5.118+）",
+   "note": "共通 General タブです。",
+   "tool": "GitHub Copilot",
+   "short": "GH"
+  },
+  {
+   "key": "GH:PERMISSIONS",
+   "label": "2. Permissions",
+   "jp": "GitHub Copilot タブ2：Permissions",
+   "note": "許可モードと操作ごとの許可・拒否です。",
+   "tool": "GitHub Copilot",
+   "short": "GH"
+  },
+  {
+   "key": "GH:SANDBOX",
+   "label": "3. Sandbox",
+   "jp": "GitHub Copilot タブ3：Sandbox",
+   "note": "サンドボックスの要否、ツール・認証情報・ファイルシステム・ネットワーク。",
+   "tool": "GitHub Copilot",
+   "short": "GH"
+  },
+  {
+   "key": "GH:MCP",
+   "label": "4. MCP servers",
+   "jp": "GitHub Copilot タブ4：MCP servers",
+   "note": "MCPサーバーの許可と拒否です。",
+   "tool": "GitHub Copilot",
+   "short": "GH"
+  },
+  {
+   "key": "GH:PLUGINS",
+   "label": "5. Plugins & marketplaces",
+   "jp": "GitHub Copilot タブ5：Plugins & marketplaces",
+   "note": "プラグインとマーケットプレイスの管理です。",
+   "tool": "GitHub Copilot",
+   "short": "GH"
+  },
+  {
+   "key": "GH:TELEMETRY",
+   "label": "6. Telemetry",
+   "jp": "GitHub Copilot タブ6：Telemetry",
+   "note": "OpenTelemetryの出力設定とキャプチャ対象です。",
+   "tool": "GitHub Copilot",
+   "short": "GH"
+  },
+  {
+   "key": "GH:REMOTE",
+   "label": "7. Remote control",
+   "jp": "GitHub Copilot タブ7：Remote control",
+   "note": "リモートコントロールの許可範囲です。",
+   "tool": "GitHub Copilot",
+   "short": "GH"
+  },
+  {
+   "key": "GH:CLIENT",
+   "label": "8. Client settings",
+   "jp": "GitHub Copilot タブ8：Client settings",
+   "note": "モデル・機能・ルーティングの既定です。",
+   "tool": "GitHub Copilot",
+   "short": "GH"
+  }
+ ],
+ "tools": [
+  {
+   "key": "共通",
+   "short": "共通"
+  },
+  {
+   "key": "Claude Code",
+   "short": "CC"
+  },
+  {
+   "key": "Claude Desktop",
+   "short": "CD"
+  },
+  {
+   "key": "Codex",
+   "short": "CX"
+  },
+  {
+   "key": "Cursor",
+   "short": "CU"
+  },
+  {
+   "key": "GitHub Copilot",
+   "short": "GH"
+  }
+ ]
+};
+var ITEMS = [
+ {
+  "id": "MC-00-001",
+  "cat": "共通:OVERVIEW",
+  "sub": "概要（/policies/managed-configs）",
+  "tool": "共通",
+  "name": "Managed Configs 画面",
+  "t": "G",
+  "spec": "説明「Author every AI agent's own managed settings in one place, delivered to enrolled devices.」。空状態「No managed configs yet」／「Manage AI tool settings across your fleet.」＋ New Config",
+  "df": "現状0件",
+  "desc": "各AIツール固有の管理設定（Claude Codeの managed settings 等）を一か所で作成し、登録済みデバイスへ配布する画面です。",
+  "q": "各AIツールの設定配布をMDMからZscalerへ寄せるか、MDMと併用するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-00-002",
+  "cat": "共通:OVERVIEW",
+  "sub": "概要（/policies/managed-configs）",
+  "tool": "共通",
+  "name": "Form / JSON 切替（Codex は Form / TOML）",
+  "t": "S",
+  "spec": "ヘッダーのトグル：Form / JSON（CodexのみForm / TOML）",
+  "df": "Form",
+  "desc": "フォーム入力か、JSON（CodexはTOML）直接編集かを切り替えます。",
+  "q": "HTMLで決めた内容をJSON（Codexは TOML）で流し込む運用にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-00-003",
+  "cat": "共通:OVERVIEW",
+  "sub": "概要（/policies/managed-configs）",
+  "tool": "共通",
+  "name": "AI tool（5ツール）",
+  "t": "S",
+  "spec": "ドロップダウン：Claude Desktop／Claude Code（既定）／Codex／Cursor（Agent 0.5.114+）／GitHub Copilot（Agent 0.5.118+）",
+  "df": "Claude Code",
+  "desc": "設定対象のAIツールを選びます。ツールごとにタブ構成が変わります。",
+  "q": "展開対象のAIツール（今回はClaude Code中心）をどこまで広げるか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-00-004",
+  "cat": "共通:OVERVIEW",
+  "sub": "General（全ツール共通）",
+  "tool": "共通",
+  "name": "Name",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "空",
+  "desc": "Managed Config の名前です。",
+  "q": "命名規則（ツール／部門／環境）を決めるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-00-005",
+  "cat": "共通:OVERVIEW",
+  "sub": "General（全ツール共通）",
+  "tool": "共通",
+  "name": "Priority",
+  "t": "N",
+  "spec": "数値（高い方が優先）",
+  "df": "0",
+  "desc": "複数のManaged Configが重なる場合の優先度です。高い方が優先します。",
+  "q": "全社標準と部門例外の優先度レンジは？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-00-006",
+  "cat": "共通:OVERVIEW",
+  "sub": "General（全ツール共通）",
+  "tool": "共通",
+  "name": "Enabled",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "このManaged Configを配布するかどうかです。",
+  "q": "検証後に有効化する段階導入にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-00-007",
+  "cat": "共通:ASSIGN",
+  "sub": "Assignment",
+  "tool": "共通",
+  "name": "Apply to every device",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "登録済みの全デバイスに配布します。",
+  "q": "全社一斉配布か、PoCグループから段階展開か？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-00-008",
+  "cat": "共通:ASSIGN",
+  "sub": "Assignment",
+  "tool": "共通",
+  "name": "Groups",
+  "t": "L",
+  "spec": "グループ検索",
+  "df": "空",
+  "desc": "配布対象グループです。",
+  "q": "対象グループ（Claude Code利用者）の定義は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-00-009",
+  "cat": "共通:ASSIGN",
+  "sub": "Assignment",
+  "tool": "共通",
+  "name": "Users",
+  "t": "L",
+  "spec": "ユーザー検索",
+  "df": "空",
+  "desc": "配布対象ユーザーです。",
+  "q": "PoC参加者を個別指定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-00-010",
+  "cat": "共通:ASSIGN",
+  "sub": "Assignment",
+  "tool": "共通",
+  "name": "Device groups",
+  "t": "L",
+  "spec": "デバイスグループ検索",
+  "df": "空",
+  "desc": "配布対象デバイスグループです。",
+  "q": "管理PCのみ対象にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-00-011",
+  "cat": "共通:ASSIGN",
+  "sub": "Exclusions",
+  "tool": "共通",
+  "name": "Excluded groups",
+  "t": "L",
+  "spec": "グループ検索",
+  "df": "空",
+  "desc": "配布から除外するグループです。",
+  "q": "例外グループを設けるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-00-012",
+  "cat": "共通:ASSIGN",
+  "sub": "Exclusions",
+  "tool": "共通",
+  "name": "Excluded users",
+  "t": "L",
+  "spec": "ユーザー検索",
+  "df": "空",
+  "desc": "配布から除外するユーザーです。",
+  "q": "個人の例外を許すか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-00-013",
+  "cat": "共通:ASSIGN",
+  "sub": "Exclusions",
+  "tool": "共通",
+  "name": "Excluded device groups",
+  "t": "L",
+  "spec": "デバイスグループ検索",
+  "df": "空",
+  "desc": "配布から除外するデバイスグループです。",
+  "q": "検証端末等を除外するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-001",
+  "cat": "CC:GENERAL",
+  "sub": "General",
+  "tool": "Claude Code",
+  "name": "General（共通項目）",
+  "t": "G",
+  "spec": "Name、Priority、Enabled、Assignment、Exclusions",
+  "df": "",
+  "desc": "全ツール共通のGeneralタブです。",
+  "q": "Claude Code用のManaged Configを1つにまとめるか、部門別に分けるか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-002",
+  "cat": "CC:NETWORK",
+  "sub": "Network",
+  "tool": "Claude Code",
+  "name": "API base URL (ANTHROPIC_BASE_URL)",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "Claude Code が接続するAPIのベースURLを上書きします。社内LLMゲートウェイ経由に固定する用途です。",
+  "q": "社内ゲートウェイ（またはZscaler経由）に固定して個人APIキーでの直接接続を防ぐか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-003",
+  "cat": "CC:NETWORK",
+  "sub": "Network",
+  "tool": "Claude Code",
+  "name": "HTTPS proxy",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "HTTPS通信に使うプロキシです。",
+  "q": "社内プロキシ構成（Zscaler Client Connector等）と整合しているか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-004",
+  "cat": "CC:NETWORK",
+  "sub": "Network",
+  "tool": "Claude Code",
+  "name": "HTTP proxy",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "HTTP通信に使うプロキシです。",
+  "q": "HTTPプロキシは必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-005",
+  "cat": "CC:NETWORK",
+  "sub": "Network",
+  "tool": "Claude Code",
+  "name": "Proxy exceptions (NO_PROXY)",
+  "t": "L",
+  "spec": "テキスト（除外ホスト）",
+  "df": "",
+  "desc": "プロキシを経由しない宛先です。",
+  "q": "内部宛先の除外が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-006",
+  "cat": "CC:NETWORK",
+  "sub": "Network",
+  "tool": "Claude Code",
+  "name": "Skip WebFetch preflight",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "WebFetch実行前の事前確認（ドメイン安全確認）を省略します。",
+  "q": "閉域環境でない限りOffのままでよいか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-007",
+  "cat": "CC:NETWORK",
+  "sub": "Network",
+  "tool": "Claude Code",
+  "name": "Disable Remote Control",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Claude Code の Remote Control（端末外からのセッション操作）を無効にします。",
+  "q": "端末外（Web/モバイル）からの操作を禁止するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-008",
+  "cat": "CC:PERMISSIONS",
+  "sub": "ルール",
+  "tool": "Claude Code",
+  "name": "Deny rules",
+  "t": "L",
+  "spec": "複数行（1行1ルール。例 `Bash(curl:*)`）",
+  "df": "空",
+  "desc": "常に拒否するツール呼び出しのルールです。",
+  "q": "curl/wget、機密ファイル読取、外部送信系コマンドなど禁止ルールのリストは？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-009",
+  "cat": "CC:PERMISSIONS",
+  "sub": "ルール",
+  "tool": "Claude Code",
+  "name": "Allow rules",
+  "t": "L",
+  "spec": "複数行（1行1ルール。例 `Bash(npm run test:*)`）",
+  "df": "空",
+  "desc": "確認なしで許可するツール呼び出しのルールです。",
+  "q": "許可するツール／コマンドの標準セットを定義するか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-010",
+  "cat": "CC:PERMISSIONS",
+  "sub": "ルール",
+  "tool": "Claude Code",
+  "name": "Ask rules",
+  "t": "L",
+  "spec": "複数行（1行1ルール。例 `Bash(git push:*)`）",
+  "df": "空",
+  "desc": "実行時にユーザー確認を求めるルールです。",
+  "q": "git push 等、承認を挟むべき操作は？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-011",
+  "cat": "CC:PERMISSIONS",
+  "sub": "権限モード",
+  "tool": "Claude Code",
+  "name": "Default permission mode",
+  "t": "S",
+  "spec": "Not set／default／plan／acceptEdits／auto／dontAsk／bypassPermissions",
+  "df": "Not set",
+  "desc": "セッション開始時の既定の権限モードです。",
+  "q": "既定モードは default（都度確認）か、plan 等か？ bypassPermissions／dontAsk は禁止か？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-012",
+  "cat": "CC:PERMISSIONS",
+  "sub": "権限モード",
+  "tool": "Claude Code",
+  "name": "Block --dangerously-skip-permissions",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "`--dangerously-skip-permissions`（許可確認の全スキップ）での起動をブロックします。",
+  "q": "許可確認の全スキップを全社禁止にするか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-013",
+  "cat": "CC:PERMISSIONS",
+  "sub": "権限モード",
+  "tool": "Claude Code",
+  "name": "Block auto mode",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "auto モード（分類器による自動承認）を禁止します。",
+  "q": "auto モードを禁止するか、分類器付きで許容するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-014",
+  "cat": "CC:PERMISSIONS",
+  "sub": "権限モード",
+  "tool": "Claude Code",
+  "name": "Managed permission rules only",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "管理（Managed）ポリシーのルールだけを有効にし、ユーザー／プロジェクトのルールを無効にします。",
+  "q": "ユーザーが独自に allow ルールを追加できないよう、管理ルールのみにするか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-015",
+  "cat": "CC:PERMISSIONS",
+  "sub": "権限モード",
+  "tool": "Claude Code",
+  "name": "Skip dangerous-mode prompt",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "危険モード（許可スキップ）の確認プロンプトを省略します。",
+  "q": "確認プロンプトの省略は許容しない（Offのまま）でよいか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-016",
+  "cat": "CC:PERMISSIONS",
+  "sub": "作業ディレクトリ",
+  "tool": "Claude Code",
+  "name": "Additional working directories",
+  "t": "L",
+  "spec": "複数行（1行1パス。例 `../shared-lib`）",
+  "df": "空",
+  "desc": "作業ディレクトリに追加で許可するディレクトリです。",
+  "q": "共有ライブラリ等、追加で許可するパスは？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-017",
+  "cat": "CC:PERMISSIONS",
+  "sub": "作業ディレクトリ",
+  "tool": "Claude Code",
+  "name": "Block reads outside working directories",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "作業ディレクトリ外の読み取りをブロックします。",
+  "q": "作業ディレクトリ外（ホーム配下の機密等）の読み取りを禁止するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-018",
+  "cat": "CC:PERMISSIONS",
+  "sub": "Auto mode",
+  "tool": "Claude Code",
+  "name": "Use auto mode during planning",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "プランニング中にも auto モードを使います。",
+  "q": "プランニング中の自動承認を許容するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-019",
+  "cat": "CC:PERMISSIONS",
+  "sub": "Auto mode",
+  "tool": "Claude Code",
+  "name": "Skip the auto mode notice",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "auto モード利用時の注意表示を省略します。",
+  "q": "注意表示は残すか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-020",
+  "cat": "CC:PERMISSIONS",
+  "sub": "Auto mode",
+  "tool": "Claude Code",
+  "name": "Auto mode classifier: Environment",
+  "t": "L",
+  "spec": "複数行（1行1件）",
+  "df": "空",
+  "desc": "分類器に渡す環境（信頼する環境の説明）です。",
+  "q": "自社環境の説明（信頼するリポジトリ・ドメイン）を定義するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-021",
+  "cat": "CC:PERMISSIONS",
+  "sub": "Auto mode",
+  "tool": "Claude Code",
+  "name": "Auto mode classifier: Allow",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "分類器が許可する操作の記述です。",
+  "q": "自動許可する操作の範囲は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-022",
+  "cat": "CC:PERMISSIONS",
+  "sub": "Auto mode",
+  "tool": "Claude Code",
+  "name": "Auto mode classifier: Soft block",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "分類器がソフトブロック（確認を求める）する操作の記述です。",
+  "q": "確認を挟む操作の範囲は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-023",
+  "cat": "CC:PERMISSIONS",
+  "sub": "Auto mode",
+  "tool": "Claude Code",
+  "name": "Auto mode classifier: Hard block",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "分類器がハードブロックする操作の記述です。",
+  "q": "絶対に止める操作の範囲は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-024",
+  "cat": "CC:PERMISSIONS",
+  "sub": "Auto mode",
+  "tool": "Claude Code",
+  "name": "Auto mode classifier: Classify every shell command",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "すべてのシェルコマンドを分類器にかけます。",
+  "q": "全シェルコマンドを分類対象にするか？（性能・コスト影響は？）",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-025",
+  "cat": "CC:SANDBOX",
+  "sub": "基本",
+  "tool": "Claude Code",
+  "name": "Enable sandbox",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Claude Code のBashサンドボックスを有効にします。",
+  "q": "サンドボックスを全社標準で有効化するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-026",
+  "cat": "CC:SANDBOX",
+  "sub": "基本",
+  "tool": "Claude Code",
+  "name": "Fail if unavailable",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "サンドボックスが使えない環境では起動／実行を失敗させます。",
+  "q": "サンドボックス不可環境では使わせない（失敗させる）か？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-027",
+  "cat": "CC:SANDBOX",
+  "sub": "基本",
+  "tool": "Claude Code",
+  "name": "Allow unsandboxed retries",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "サンドボックスで失敗したコマンドを、サンドボックス外で再試行することを許可します。",
+  "q": "サンドボックス外での再実行を禁止するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-028",
+  "cat": "CC:SANDBOX",
+  "sub": "基本",
+  "tool": "Claude Code",
+  "name": "Excluded commands",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "サンドボックスから除外するコマンドです。",
+  "q": "docker 等、除外が必要なコマンドは？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-029",
+  "cat": "CC:SANDBOX",
+  "sub": "基本",
+  "tool": "Claude Code",
+  "name": "Auto-approve sandboxed Bash",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "サンドボックス内のBashを自動承認します。",
+  "q": "サンドボックス内なら確認なしで実行を許容するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-030",
+  "cat": "CC:SANDBOX",
+  "sub": "基本",
+  "tool": "Claude Code",
+  "name": "Skip filesystem isolation",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ファイルシステム隔離を省略します。",
+  "q": "ファイル隔離は必須（Off）でよいか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-031",
+  "cat": "CC:SANDBOX",
+  "sub": "ファイルシステム",
+  "tool": "Claude Code",
+  "name": "Managed read paths only",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "管理ポリシーで指定した読み取りパスだけを有効にします。",
+  "q": "ユーザー指定の読み取りパスを許さないか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-032",
+  "cat": "CC:SANDBOX",
+  "sub": "ファイルシステム",
+  "tool": "Claude Code",
+  "name": "Writable paths",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "書き込みを許可するパスです。",
+  "q": "書き込み許可ディレクトリの標準は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-033",
+  "cat": "CC:SANDBOX",
+  "sub": "ファイルシステム",
+  "tool": "Claude Code",
+  "name": "Write-blocked paths",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "書き込みをブロックするパスです。",
+  "q": ".git/hooks、設定ファイル等の書込禁止は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-034",
+  "cat": "CC:SANDBOX",
+  "sub": "ファイルシステム",
+  "tool": "Claude Code",
+  "name": "Read-blocked paths",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "読み取りをブロックするパスです。",
+  "q": "~/.ssh、~/.aws 等の読取禁止は？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-035",
+  "cat": "CC:SANDBOX",
+  "sub": "ファイルシステム",
+  "tool": "Claude Code",
+  "name": "Readable exceptions",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "読み取りブロックの中で例外的に読み取りを許可するパスです。",
+  "q": "例外が必要なパスは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-036",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "Allowed domains",
+  "t": "L",
+  "spec": "複数行（ドメイン）",
+  "df": "空",
+  "desc": "サンドボックスから接続を許可するドメインです。",
+  "q": "許可する外部ドメイン（社内レジストリ・API）の一覧は？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-037",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "Denied domains",
+  "t": "L",
+  "spec": "複数行（ドメイン）",
+  "df": "空",
+  "desc": "サンドボックスから接続を拒否するドメインです。",
+  "q": "ペーストサイト等、明示拒否するドメインは？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-038",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "Block non-allowlisted hosts outright",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "許可リストにないホストへの通信を、確認なしで即ブロックします。",
+  "q": "許可リスト外は確認ではなく即遮断にするか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-039",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "Only these allowed domains count",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "管理ポリシーの許可ドメインだけを有効にします。",
+  "q": "ユーザー追加のドメイン許可を認めないか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-040",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "HTTP proxy port",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "サンドボックスのHTTPプロキシポートです。",
+  "q": "ポート固定が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-041",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "SOCKS proxy port",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "サンドボックスのSOCKSプロキシポートです。",
+  "q": "ポート固定が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-042",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "Terminate TLS in sandbox proxy",
+  "t": "G",
+  "spec": "CA cert／CA key の指定",
+  "df": "",
+  "desc": "サンドボックスプロキシでTLSを終端するためのCA証明書・鍵を指定します。",
+  "q": "TLS終端（検査）を行うか？ CAの配布方法は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-043",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "Allowed Unix sockets",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "接続を許可するUnixソケットです。",
+  "q": "docker.sock 等のソケット利用を許すか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-044",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "Allow all Unix sockets",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "すべてのUnixソケットへの接続を許可します。",
+  "q": "全許可は禁止（Off）でよいか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-045",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "Allow binding to localhost",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "localhostでのポートbindを許可します。",
+  "q": "ローカルサーバー起動を許容するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-046",
+  "cat": "CC:SANDBOX",
+  "sub": "ネットワーク",
+  "tool": "Claude Code",
+  "name": "Allowed Mach services",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "接続を許可するMachサービス（macOS）です。",
+  "q": "macOSで必要なMachサービスは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-047",
+  "cat": "CC:SANDBOX",
+  "sub": "認証情報の保護",
+  "tool": "Claude Code",
+  "name": "Protected credentials: Environment variables",
+  "t": "L",
+  "spec": "複数行（環境変数名）",
+  "df": "空",
+  "desc": "サンドボックス内から守る環境変数です。",
+  "q": "保護すべきトークン（AWS_*, GITHUB_TOKEN 等）は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-048",
+  "cat": "CC:SANDBOX",
+  "sub": "認証情報の保護",
+  "tool": "Claude Code",
+  "name": "Protected credentials: Files & directories",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "保護する認証情報ファイル／ディレクトリです。",
+  "q": "保護対象（~/.aws、~/.config/gh 等）は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-049",
+  "cat": "CC:SANDBOX",
+  "sub": "認証情報の保護",
+  "tool": "Claude Code",
+  "name": "Protected credentials: Allow masking over plain HTTP",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "平文HTTP上でも認証情報のマスキングを許可します。",
+  "q": "平文HTTP通信を許容するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-050",
+  "cat": "CC:SANDBOX",
+  "sub": "認証情報の保護",
+  "tool": "Claude Code",
+  "name": "Protected credentials: AWS credential pairs",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "保護対象のAWS認証情報のペアです。",
+  "q": "AWS認証情報の保護対象は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-051",
+  "cat": "CC:SANDBOX",
+  "sub": "認証情報の保護",
+  "tool": "Claude Code",
+  "name": "Protected credentials: SigV4 request forms",
+  "t": "G",
+  "spec": "Streaming／Presigned／SigV4A の各動作",
+  "df": "既定：deny／deny／passthrough",
+  "desc": "SigV4署名リクエストの形式ごとの扱い（拒否／通過）です。",
+  "q": "AWS署名リクエストの扱いを変更するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-052",
+  "cat": "CC:SANDBOX",
+  "sub": "緩和（弱める）設定",
+  "tool": "Claude Code",
+  "name": "Allow Apple Events",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Apple Eventsを許可します。",
+  "q": "許可しない（Off）でよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-053",
+  "cat": "CC:SANDBOX",
+  "sub": "緩和（弱める）設定",
+  "tool": "Claude Code",
+  "name": "Weaker nested sandbox",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "入れ子サンドボックスを弱い設定にします（コンテナ内などで必要な場合）。",
+  "q": "必要な環境があるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-054",
+  "cat": "CC:SANDBOX",
+  "sub": "緩和（弱める）設定",
+  "tool": "Claude Code",
+  "name": "Allow nested user namespaces",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "入れ子のユーザー名前空間を許可します。",
+  "q": "コンテナ環境で必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-055",
+  "cat": "CC:SANDBOX",
+  "sub": "緩和（弱める）設定",
+  "tool": "Claude Code",
+  "name": "Weaker network isolation",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ネットワーク隔離を弱めます。",
+  "q": "許可しない（Off）でよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-056",
+  "cat": "CC:SANDBOX",
+  "sub": "ツールパス",
+  "tool": "Claude Code",
+  "name": "bubblewrap path",
+  "t": "N",
+  "spec": "テキスト（パス）",
+  "df": "",
+  "desc": "bubblewrap（Linuxサンドボックス）の実行パスです。",
+  "q": "Linux標準パスと異なる配置か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-057",
+  "cat": "CC:SANDBOX",
+  "sub": "ツールパス",
+  "tool": "Claude Code",
+  "name": "socat path",
+  "t": "N",
+  "spec": "テキスト（パス）",
+  "df": "",
+  "desc": "socat の実行パスです。",
+  "q": "標準パスと異なる配置か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-058",
+  "cat": "CC:SANDBOX",
+  "sub": "ツールパス",
+  "tool": "Claude Code",
+  "name": "ripgrep binary: Path",
+  "t": "N",
+  "spec": "テキスト（パス）",
+  "df": "",
+  "desc": "使用するripgrepバイナリのパスです。",
+  "q": "社内配布のripgrepを使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-059",
+  "cat": "CC:SANDBOX",
+  "sub": "ツールパス",
+  "tool": "Claude Code",
+  "name": "ripgrep binary: Arguments",
+  "t": "L",
+  "spec": "引数",
+  "df": "",
+  "desc": "ripgrepに渡す引数です。",
+  "q": "追加引数が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-060",
+  "cat": "CC:MCP",
+  "sub": "管理MCP",
+  "tool": "Claude Code",
+  "name": "Denied MCP servers",
+  "t": "L",
+  "spec": "複数行／リスト",
+  "df": "空",
+  "desc": "常に拒否するMCPサーバーです。",
+  "q": "明示的に禁止するMCPサーバー（個人向けコネクタ等）は？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-061",
+  "cat": "CC:MCP",
+  "sub": "管理MCP",
+  "tool": "Claude Code",
+  "name": "Allowed MCP servers",
+  "t": "L",
+  "spec": "複数行／リスト",
+  "df": "空",
+  "desc": "許可するMCPサーバーです。",
+  "q": "業務で許可するMCPサーバー（名前・提供元・URL）の一覧は？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-062",
+  "cat": "CC:MCP",
+  "sub": "管理MCP",
+  "tool": "Claude Code",
+  "name": "Provided MCP servers",
+  "t": "L",
+  "spec": "MCPサーバー定義のリスト",
+  "df": "空",
+  "desc": "管理者が配布するMCPサーバー定義です。",
+  "q": "社内標準MCP（社内ドキュメント検索等）を管理者側から配布するか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-063",
+  "cat": "CC:MCP",
+  "sub": "管理MCP",
+  "tool": "Claude Code",
+  "name": "Managed MCP allowlist only",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "管理ポリシーのMCP許可リストだけを有効にします（ユーザー追加を無効）。",
+  "q": "ユーザーが任意にMCPサーバーを追加できないよう、管理許可リストのみにするか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-064",
+  "cat": "CC:MCP",
+  "sub": "プロジェクトMCP",
+  "tool": "Claude Code",
+  "name": "Auto-approve project MCP servers",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "プロジェクトの .mcp.json のサーバーを自動承認します。",
+  "q": "リポジトリ同梱のMCPを自動承認しない（Off）でよいか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-065",
+  "cat": "CC:MCP",
+  "sub": "プロジェクトMCP",
+  "tool": "Claude Code",
+  "name": "Approved .mcp.json servers",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "承認済みとする .mcp.json 内のサーバーです。",
+  "q": "プロジェクトMCPで事前承認するものは？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-066",
+  "cat": "CC:MCP",
+  "sub": "プロジェクトMCP",
+  "tool": "Claude Code",
+  "name": "Rejected .mcp.json servers",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "拒否する .mcp.json 内のサーバーです。",
+  "q": "プロジェクトMCPで拒否するものは？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-067",
+  "cat": "CC:MCP",
+  "sub": "claude.ai コネクタ／Chrome",
+  "tool": "Claude Code",
+  "name": "Allow claude.ai connectors alongside managed MCP",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "管理MCPと併せて claude.ai のコネクタ利用を許可します。",
+  "q": "管理MCPのみを使い、claude.ai経由コネクタ（個人アカウント連携）は許さないか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-068",
+  "cat": "CC:MCP",
+  "sub": "claude.ai コネクタ／Chrome",
+  "tool": "Claude Code",
+  "name": "Allow Claude in Chrome alongside managed MCP",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "管理MCPと併せて Claude in Chrome の利用を許可します。",
+  "q": "ブラウザ連携を許可するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-069",
+  "cat": "CC:MCP",
+  "sub": "claude.ai コネクタ／Chrome",
+  "tool": "Claude Code",
+  "name": "Disable claude.ai connectors",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "claude.ai のコネクタを無効にします。",
+  "q": "claude.aiコネクタを全面無効にするか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-070",
+  "cat": "CC:HOOKS",
+  "sub": "Hooks",
+  "tool": "Claude Code",
+  "name": "Custom hooks",
+  "t": "G",
+  "spec": "Event（33イベント）／Matcher（Bash／PowerShell／Edit／Write／Edit|Write／mcp__.*）／Command／Timeout",
+  "df": "空",
+  "desc": "指定イベント・マッチャーでコマンドを実行するHookを定義します。",
+  "q": "社内標準Hook（監査ログ・事前チェック）を管理配布するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-071",
+  "cat": "CC:HOOKS",
+  "sub": "Hooks",
+  "tool": "Claude Code",
+  "name": "Disable all hooks",
+  "t": "G",
+  "spec": "表示「Managed by Zscaler Endpoint AI Security」",
+  "df": "Zscaler管理",
+  "desc": "全Hook無効化の設定項目で、Zscaler側の管理項目として表示されます。",
+  "q": "ZscalerのHook運用と整合するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-072",
+  "cat": "CC:HOOKS",
+  "sub": "Hooks",
+  "tool": "Claude Code",
+  "name": "Managed hooks only",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "管理ポリシーのHookだけを有効にし、ユーザー／プロジェクトのHookを無効にします。",
+  "q": "ユーザー独自Hookの実行を禁止して管理Hookのみにするか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-073",
+  "cat": "CC:HOOKS",
+  "sub": "Hooks",
+  "tool": "Claude Code",
+  "name": "Allowed HTTP hook URLs",
+  "t": "L",
+  "spec": "複数行（URL）",
+  "df": "空",
+  "desc": "HTTP Hookの送信先として許可するURLです。",
+  "q": "Hookからの外部送信先を限定するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-074",
+  "cat": "CC:HOOKS",
+  "sub": "Hooks",
+  "tool": "Claude Code",
+  "name": "HTTP hook allowed env vars",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "HTTP Hookに展開を許可する環境変数です。",
+  "q": "Hookに渡してよい環境変数は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-075",
+  "cat": "CC:HOOKS",
+  "sub": "Hooks",
+  "tool": "Claude Code",
+  "name": "Turn off dynamic workflows",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "動的ワークフローを無効化します。",
+  "q": "動的ワークフロー機能を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-076",
+  "cat": "CC:HOOKS",
+  "sub": "Hooks",
+  "tool": "Claude Code",
+  "name": "Allow dynamic workflows",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "動的ワークフローを許可します。",
+  "q": "許可する場合の対象は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-077",
+  "cat": "CC:HOOKS",
+  "sub": "Hooks",
+  "tool": "Claude Code",
+  "name": "Trigger workflows by keyword",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "キーワードでワークフローを起動できるようにします。",
+  "q": "キーワード起動を許すか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-078",
+  "cat": "CC:HOOKS",
+  "sub": "Hooks",
+  "tool": "Claude Code",
+  "name": "Workflow size guideline",
+  "t": "S",
+  "spec": "Default medium／unrestricted／small／medium／large",
+  "df": "Default medium",
+  "desc": "ワークフローの規模の目安を指定します。",
+  "q": "規模ガイドラインを設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-079",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Plugin-only customization",
+  "t": "G",
+  "spec": "対象：Skills／Agents／Hooks／MCP servers",
+  "df": "",
+  "desc": "Skill・Agent・Hook・MCPサーバーの追加を、プラグイン経由のみに限定します。",
+  "q": "Skill等をユーザーが手元に置くことを禁止し、承認済みプラグインのみにするか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-080",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Allowed marketplaces (strict)",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "許可するマーケットプレイス（厳格）です。リスト以外は不可になります。",
+  "q": "許可する社内マーケットプレイス（承認済みGitHub Org/Repo）は？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-081",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Blocked marketplaces",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "拒否するマーケットプレイスです。",
+  "q": "明示的に拒否するマーケットプレイスは？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-082",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Extra known marketplaces",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "既知のマーケットプレイスとして追加登録するものです。",
+  "q": "社内マーケットを標準登録するか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-083",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Enabled plugins",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "有効にするプラグインです。",
+  "q": "全社標準で有効化するプラグインは？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-084",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Run mods first / last",
+  "t": "S",
+  "spec": "first／last の指定",
+  "df": "",
+  "desc": "管理プラグイン（mods）を最初／最後に実行する順序を指定します。",
+  "q": "管理側の処理順を固定する必要があるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-085",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Plugin configuration",
+  "t": "G",
+  "spec": "プラグインごとの設定値",
+  "df": "",
+  "desc": "プラグインの設定を管理側から指定します。",
+  "q": "プラグイン設定の標準値を配布するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-086",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Plugin trust message",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "プラグイン信頼確認時に表示するメッセージです。",
+  "q": "社内ポリシーの文言を追加するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-087",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Channels enabled",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "チャンネル機能を有効にします。",
+  "q": "チャンネル機能を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-088",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Reject sideload flags",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "サイドロード（ローカルからのプラグイン読込）フラグを拒否します。",
+  "q": "サイドロードを禁止するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-089",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Marketplaces that may suggest plugins",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "プラグインを提案してよいマーケットプレイスです。",
+  "q": "提案元を限定するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-090",
+  "cat": "CC:PLUGINS",
+  "sub": "プラグイン・マーケットプレイス",
+  "tool": "Claude Code",
+  "name": "Block command plugin sources",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "コマンド実行型のプラグインソースをブロックします。",
+  "q": "コマンド実行型ソースを禁止するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-091",
+  "cat": "CC:PLUGINS",
+  "sub": "Skills",
+  "tool": "Claude Code",
+  "name": "Disable inline shell in skills",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Skill内のインラインシェル実行を無効化します。",
+  "q": "Skillからのシェル実行を禁止するか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-092",
+  "cat": "CC:PLUGINS",
+  "sub": "Skills",
+  "tool": "Claude Code",
+  "name": "Skill visibility",
+  "t": "G",
+  "spec": "Skillの表示範囲設定",
+  "df": "",
+  "desc": "どのSkillを利用者に見せるかを制御します。",
+  "q": "利用可能Skillを社内承認分に限定して見せるか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-093",
+  "cat": "CC:PLUGINS",
+  "sub": "Skills",
+  "tool": "Claude Code",
+  "name": "Turn off bundled skills",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "同梱（バンドル）Skillを無効化します。",
+  "q": "標準同梱Skillも無効にするか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-094",
+  "cat": "CC:PLUGINS",
+  "sub": "Skills",
+  "tool": "Claude Code",
+  "name": "Sync skills from claude.ai",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "claude.ai 側のSkillを同期します。",
+  "q": "個人アカウント側のSkill同期を止めるか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-095",
+  "cat": "CC:PLUGINS",
+  "sub": "Skills",
+  "tool": "Claude Code",
+  "name": "Sync plugins from claude.ai",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "claude.ai 側のプラグインを同期します。",
+  "q": "個人アカウント側のプラグイン同期を止めるか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-096",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "Allowed API providers",
+  "t": "L",
+  "spec": "Anthropic API／Amazon Bedrock／Google Cloud Agent Platform／Microsoft Foundry／Claude Platform on AWS／Claude Platform on Google Cloud／Amazon Bedrock Mantle／Custom endpoint",
+  "df": "",
+  "desc": "利用を許可するAPIプロバイダーを指定します。",
+  "q": "利用可能なプロバイダーを自社契約のもの（例：Bedrock／自社ゲートウェイ）に限定するか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-097",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "Cloud gateway sign-in",
+  "t": "G",
+  "spec": "クラウドゲートウェイ経由のサインイン設定",
+  "df": "",
+  "desc": "クラウドゲートウェイ経由のサインインを設定します。",
+  "q": "ゲートウェイ経由に統一するか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-098",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "Force login method",
+  "t": "S",
+  "spec": "Not set／console／claudeai／gateway",
+  "df": "Not set",
+  "desc": "使用するログイン方式を固定します。",
+  "q": "個人アカウント（claudeai）ログインを防ぐため gateway／console 等に固定するか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-099",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "Force login org UUID",
+  "t": "N",
+  "spec": "テキスト（組織UUID）",
+  "df": "",
+  "desc": "ログインできる組織をUUIDで固定します。",
+  "q": "自社Organization以外（個人テナント）へのログインを防ぐため、組織UUIDを固定するか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-100",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "API key helper",
+  "t": "N",
+  "spec": "テキスト（実行コマンド／パス）",
+  "df": "",
+  "desc": "APIキーを動的に取得するヘルパーを指定します。",
+  "q": "秘密管理基盤から短期キーを払い出す運用にするか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-101",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "AWS credential export",
+  "t": "N",
+  "spec": "テキスト（実行コマンド／パス）",
+  "df": "",
+  "desc": "AWS認証情報をエクスポートするヘルパーを指定します。",
+  "q": "Bedrock利用時の認証情報取得方法は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-102",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "AWS auth refresh",
+  "t": "N",
+  "spec": "テキスト（実行コマンド／パス）",
+  "df": "",
+  "desc": "AWS認証の更新用ヘルパーを指定します。",
+  "q": "SSO更新の手順は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-103",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "GCP auth refresh",
+  "t": "N",
+  "spec": "テキスト（実行コマンド／パス）",
+  "df": "",
+  "desc": "GCP認証の更新用ヘルパーを指定します。",
+  "q": "GCP利用の有無は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-104",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "OTel headers helper",
+  "t": "N",
+  "spec": "テキスト（実行コマンド／パス）",
+  "df": "",
+  "desc": "OpenTelemetryのヘッダーを動的に取得するヘルパーを指定します。",
+  "q": "テレメトリ送信先の認証方法は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-105",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "Gateway URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "ゲートウェイのURLです。",
+  "q": "社内ゲートウェイのURLは？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "MC-CC-106",
+  "cat": "CC:AUTH",
+  "sub": "プロバイダー・ログイン",
+  "tool": "Claude Code",
+  "name": "Gateway internal networks",
+  "t": "L",
+  "spec": "複数行（ネットワーク）",
+  "df": "空",
+  "desc": "ゲートウェイを内部扱いするネットワークです。",
+  "q": "社内ネットワーク範囲は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-107",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Model",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "既定で使用するモデルです。",
+  "q": "全社標準モデルを固定するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-108",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Available models (allowlist)",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "利用を許可するモデルの許可リストです。",
+  "q": "利用可能モデルを承認済みのものに限定するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-109",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Blocked models",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "利用を禁止するモデルです。",
+  "q": "禁止するモデルは？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-110",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Model overrides",
+  "t": "G",
+  "spec": "モデルIDの上書き設定",
+  "df": "",
+  "desc": "モデル名から実際のモデルIDへの上書きを定義します（ゲートウェイ／クラウド別名など）。",
+  "q": "ゲートウェイ側モデル名への読み替えが必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-111",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Advisor model",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "アドバイザー用モデルを指定します。",
+  "q": "アドバイザーモデルを固定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-112",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Per-model settings",
+  "t": "G",
+  "spec": "モデルごとの設定",
+  "df": "",
+  "desc": "モデル個別の設定です。",
+  "q": "モデル別の調整が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-113",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Fallback models",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "フォールバック先のモデルです。",
+  "q": "障害時の代替モデルは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-114",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Switch models when a request is flagged",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "リクエストがフラグされた場合にモデルを切り替えます。",
+  "q": "自動切替を許容するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-115",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Model picker: Models",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "モデルピッカーに表示するモデルです。",
+  "q": "利用者に見せるモデルを絞るか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-116",
+  "cat": "CC:MODEL",
+  "sub": "モデル選択・制限",
+  "tool": "Claude Code",
+  "name": "Model picker: Replace built-in list",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "組み込みのモデル一覧を置き換えます。",
+  "q": "組み込み一覧を社内一覧に置換するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-117",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Effort level",
+  "t": "S",
+  "spec": "Not set／low／medium／high／xhigh",
+  "df": "Not set",
+  "desc": "推論の労力レベルの既定です。",
+  "q": "コスト管理の観点で既定を設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-118",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Maximum effort level",
+  "t": "S",
+  "spec": "No cap／low／medium／high／xhigh／max",
+  "df": "No cap",
+  "desc": "選択できる労力レベルの上限です。",
+  "q": "上限を設けるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-119",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Contracted model rates: Multiplier",
+  "t": "N",
+  "spec": "数値（0–10）",
+  "df": "",
+  "desc": "契約料金の倍率です。",
+  "q": "契約単価と整合させるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-120",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Contracted model rates: Per-model rates",
+  "t": "G",
+  "spec": "モデル別料金",
+  "df": "",
+  "desc": "モデル別の契約料金を設定します。",
+  "q": "コスト可視化に使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-121",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Always thinking",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "常に思考（thinking）を有効にします。",
+  "q": "常時thinkingを有効にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-122",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Fast mode",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "高速モードを有効にします。",
+  "q": "高速モードを許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-123",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Fast mode per-session opt-in",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "高速モードをセッション単位でオプトインにします。",
+  "q": "セッション単位の選択にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-124",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Prompt cache duration",
+  "t": "S",
+  "spec": "Default／5m／1h",
+  "df": "Default",
+  "desc": "プロンプトキャッシュの保持時間です。",
+  "q": "キャッシュ時間を設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-125",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Subagent prompt cache duration",
+  "t": "S",
+  "spec": "Default／5m／1h",
+  "df": "Default",
+  "desc": "サブエージェント用プロンプトキャッシュの保持時間です。",
+  "q": "設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-126",
+  "cat": "CC:MODEL",
+  "sub": "性能・コスト",
+  "tool": "Claude Code",
+  "name": "Start sessions with ultracode on",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "セッションを ultracode オンで開始します。",
+  "q": "既定でオンにするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-127",
+  "cat": "CC:UPDATES",
+  "sub": "Updates",
+  "tool": "Claude Code",
+  "name": "Auto-updates channel",
+  "t": "S",
+  "spec": "Not set／latest／stable",
+  "df": "Not set",
+  "desc": "自動更新のチャネルです。",
+  "q": "全社標準は stable にするか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-128",
+  "cat": "CC:UPDATES",
+  "sub": "Updates",
+  "tool": "Claude Code",
+  "name": "Minimum version",
+  "t": "N",
+  "spec": "テキスト（バージョン）",
+  "df": "",
+  "desc": "最小バージョンです（推奨下限）。",
+  "q": "古いバージョンの利用を抑えるか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-129",
+  "cat": "CC:UPDATES",
+  "sub": "Updates",
+  "tool": "Claude Code",
+  "name": "Required minimum version",
+  "t": "N",
+  "spec": "テキスト（バージョン）",
+  "df": "",
+  "desc": "必須の最小バージョンです。これ未満は使えなくなります。",
+  "q": "脆弱版の利用を強制的に止める最小バージョンは？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-130",
+  "cat": "CC:UPDATES",
+  "sub": "Updates",
+  "tool": "Claude Code",
+  "name": "Required maximum version",
+  "t": "N",
+  "spec": "テキスト（バージョン）",
+  "df": "",
+  "desc": "必須の最大バージョンです。これを超えるバージョンは使えなくなります。",
+  "q": "検証前の新版を使わせない上限を設けるか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-131",
+  "cat": "CC:SESSIONS",
+  "sub": "保持・指示",
+  "tool": "Claude Code",
+  "name": "Transcript retention (days)",
+  "t": "N",
+  "spec": "数値（日）",
+  "df": "",
+  "desc": "トランスクリプトの保持日数です。",
+  "q": "端末内の会話履歴の保持期間（情報管理規程）は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-132",
+  "cat": "CC:SESSIONS",
+  "sub": "保持・指示",
+  "tool": "Claude Code",
+  "name": "Desktop transcript retention (days)",
+  "t": "N",
+  "spec": "数値（日）",
+  "df": "",
+  "desc": "デスクトップ版のトランスクリプト保持日数です。",
+  "q": "デスクトップ版の保持期間は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-133",
+  "cat": "CC:SESSIONS",
+  "sub": "保持・指示",
+  "tool": "Claude Code",
+  "name": "CLAUDE.md excludes",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "読み込み対象から除外する CLAUDE.md のパターンです。",
+  "q": "信頼できない CLAUDE.md の読込を除外するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-134",
+  "cat": "CC:SESSIONS",
+  "sub": "保持・指示",
+  "tool": "Claude Code",
+  "name": "Organization instructions",
+  "t": "N",
+  "spec": "テキスト（複数行）",
+  "df": "",
+  "desc": "組織全体の指示（組織ルール）を配布します。",
+  "q": "社内ルール（機密情報の扱い、禁止行為）を指示として配布するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-135",
+  "cat": "CC:SESSIONS",
+  "sub": "保持・指示",
+  "tool": "Claude Code",
+  "name": "Plans directory",
+  "t": "N",
+  "spec": "テキスト（パス）",
+  "df": "",
+  "desc": "プラン保存ディレクトリです。",
+  "q": "保存先を指定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-136",
+  "cat": "CC:SESSIONS",
+  "sub": "保持・指示",
+  "tool": "Claude Code",
+  "name": "Run as a named agent",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "名前付きエージェントとして実行します。",
+  "q": "組織標準エージェントを指定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-137",
+  "cat": "CC:SESSIONS",
+  "sub": "メモリ",
+  "tool": "Claude Code",
+  "name": "Auto memory",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "自動メモリ機能です。",
+  "q": "自動メモリ（学習内容の保存）を許可するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-138",
+  "cat": "CC:SESSIONS",
+  "sub": "メモリ",
+  "tool": "Claude Code",
+  "name": "Auto memory directory",
+  "t": "N",
+  "spec": "テキスト（パス）",
+  "df": "",
+  "desc": "自動メモリの保存先です。",
+  "q": "保存先を管理下に置くか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-139",
+  "cat": "CC:SESSIONS",
+  "sub": "コンパクション・スナップショット",
+  "tool": "Claude Code",
+  "name": "Auto-compact conversation",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "会話の自動コンパクションです。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-140",
+  "cat": "CC:SESSIONS",
+  "sub": "コンパクション・スナップショット",
+  "tool": "Claude Code",
+  "name": "Auto-compact threshold",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "自動コンパクションのしきい値です。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-141",
+  "cat": "CC:SESSIONS",
+  "sub": "コンパクション・スナップショット",
+  "tool": "Claude Code",
+  "name": "Compact while idle",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "アイドル中にコンパクションします。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-142",
+  "cat": "CC:SESSIONS",
+  "sub": "コンパクション・スナップショット",
+  "tool": "Claude Code",
+  "name": "Snapshot files before edits",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "編集前にファイルのスナップショットを取ります。",
+  "q": "復元性のため維持するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-143",
+  "cat": "CC:SESSIONS",
+  "sub": "コンパクション・スナップショット",
+  "tool": "Claude Code",
+  "name": "Skill listing context budget & description limit",
+  "t": "N",
+  "spec": "数値（コンテキスト予算・説明の上限）",
+  "df": "",
+  "desc": "Skill一覧に使うコンテキスト予算と説明文の上限です。",
+  "q": "Skill数が増えた場合に調整するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-144",
+  "cat": "CC:SESSIONS",
+  "sub": "クロスセッション",
+  "tool": "Claude Code",
+  "name": "Inbound cross-session messages",
+  "t": "S",
+  "spec": "Default／accept／hold／refuse",
+  "df": "Default",
+  "desc": "他セッションからのメッセージの扱いです。",
+  "q": "他セッションからの指示（外部起点）を受け入れるか、拒否するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-145",
+  "cat": "CC:SESSIONS",
+  "sub": "クロスセッション",
+  "tool": "Claude Code",
+  "name": "Approve cross-machine messages",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "他マシンからのメッセージを承認制にします。",
+  "q": "端末間メッセージを承認制にするか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-146",
+  "cat": "CC:SESSIONS",
+  "sub": "クロスセッション",
+  "tool": "Claude Code",
+  "name": "Teammate display mode",
+  "t": "S",
+  "spec": "Default in-process／in-process／auto／tmux／iterm2",
+  "df": "Default in-process",
+  "desc": "チームメイト（並列エージェント）の表示方式です。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-147",
+  "cat": "CC:GIT",
+  "sub": "Git & environment",
+  "tool": "Claude Code",
+  "name": "Environment variables",
+  "t": "L",
+  "spec": "KEY=VALUE のリスト",
+  "df": "空",
+  "desc": "Claude Code に渡す環境変数を指定します。",
+  "q": "配布する環境変数（プロキシ・ゲートウェイ設定等）は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-148",
+  "cat": "CC:GIT",
+  "sub": "Git & environment",
+  "tool": "Claude Code",
+  "name": "Attribution: Commit trailer",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "コミットに付与するトレーラー文言です。",
+  "q": "AI生成コミットを識別する文言を統一するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-149",
+  "cat": "CC:GIT",
+  "sub": "Git & environment",
+  "tool": "Claude Code",
+  "name": "Attribution: Pull request footer",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "プルリクエストのフッター文言です。",
+  "q": "PRにAI利用を明記するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-150",
+  "cat": "CC:GIT",
+  "sub": "Git & environment",
+  "tool": "Claude Code",
+  "name": "Attribution: Append session link",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "セッションリンクを追記します。",
+  "q": "セッションリンクの追記を許容するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-151",
+  "cat": "CC:GIT",
+  "sub": "Git & environment",
+  "tool": "Claude Code",
+  "name": "Include Co-Authored-By",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On（非推奨）",
+  "desc": "Co-Authored-By 行を含めます（非推奨設定）。",
+  "q": "非推奨設定のため Attribution に統一するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-152",
+  "cat": "CC:GIT",
+  "sub": "Git & environment",
+  "tool": "Claude Code",
+  "name": "Include git instructions",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "Git関連の指示を含めます。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-153",
+  "cat": "CC:GIT",
+  "sub": "Git & environment",
+  "tool": "Claude Code",
+  "name": "Respect .gitignore",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": ".gitignore を尊重します。",
+  "q": "既定のまま維持するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-154",
+  "cat": "CC:GIT",
+  "sub": "Git & environment",
+  "tool": "Claude Code",
+  "name": "Pull request URL template",
+  "t": "N",
+  "spec": "テキスト（URLテンプレート）",
+  "df": "",
+  "desc": "プルリクエストURLのテンプレートです。",
+  "q": "社内Git（GHES等）のURL形式を指定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-155",
+  "cat": "CC:TERMINAL",
+  "sub": "表示",
+  "tool": "Claude Code",
+  "name": "Color theme",
+  "t": "S",
+  "spec": "テーマ選択",
+  "df": "",
+  "desc": "配色テーマです。",
+  "q": "統一する必要があるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-156",
+  "cat": "CC:TERMINAL",
+  "sub": "表示",
+  "tool": "Claude Code",
+  "name": "Terminal renderer",
+  "t": "S",
+  "spec": "レンダラー選択",
+  "df": "",
+  "desc": "ターミナル描画方式です。",
+  "q": "統一する必要があるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-157",
+  "cat": "CC:TERMINAL",
+  "sub": "表示",
+  "tool": "Claude Code",
+  "name": "Max prose width",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "文章の最大幅です。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-158",
+  "cat": "CC:TERMINAL",
+  "sub": "表示",
+  "tool": "Claude Code",
+  "name": "Startup transcript view",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "起動時のトランスクリプト表示です。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-159",
+  "cat": "CC:TERMINAL",
+  "sub": "表示",
+  "tool": "Claude Code",
+  "name": "Expand tool calls",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ツール呼び出しを展開表示します。",
+  "q": "利用者にツール呼び出しの詳細を常時見せるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-160",
+  "cat": "CC:TERMINAL",
+  "sub": "表示",
+  "tool": "Claude Code",
+  "name": "Time format & Time zone",
+  "t": "S",
+  "spec": "時刻形式・タイムゾーン",
+  "df": "",
+  "desc": "時刻表示の形式とタイムゾーンです。",
+  "q": "日本時間に統一するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-161",
+  "cat": "CC:TERMINAL",
+  "sub": "表示",
+  "tool": "Claude Code",
+  "name": "Spinner verbs & tips",
+  "t": "G",
+  "spec": "スピナー文言・ヒント",
+  "df": "",
+  "desc": "待機表示の動詞とヒントです。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-162",
+  "cat": "CC:TERMINAL",
+  "sub": "表示",
+  "tool": "Claude Code",
+  "name": "Subagent status line",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "サブエージェントのステータス行です。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-163",
+  "cat": "CC:TERMINAL",
+  "sub": "表示",
+  "tool": "Claude Code",
+  "name": "File path autocomplete",
+  "t": "G",
+  "spec": "ファイルパス補完設定",
+  "df": "",
+  "desc": "ファイルパスの補完に関する設定です。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-164",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Prompt key bindings",
+  "t": "S",
+  "spec": "normal／vim",
+  "df": "",
+  "desc": "プロンプトのキーバインドです。",
+  "q": "統一する必要があるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-165",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Vim insert-mode remaps",
+  "t": "G",
+  "spec": "リマップ設定",
+  "df": "",
+  "desc": "Vimモードの挿入モードでのキー割り当てです。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-166",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Question dialog timeout",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "質問ダイアログのタイムアウトです。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-167",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Remote dialog deadline",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "リモートダイアログの期限です。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-168",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Continue after usage limit",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "使用上限後も継続できるようにします。",
+  "q": "既定のまま許容するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-169",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Follow new output",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "新しい出力に追従します。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-170",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Accelerate wheel scrolling",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "ホイールスクロールを加速します。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-171",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Terminal progress indicator",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "ターミナルの進捗インジケーターです。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-172",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Title tab from session name",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "セッション名をタブ名にします。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-173",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Show turn duration",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "ターン所要時間を表示します。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-174",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Respond to shell commands",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "シェルコマンドへの応答機能です。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-175",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Prompt suggestions",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "プロンプト候補表示です。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-176",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Emoji completion",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "絵文字補完です。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-177",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "UX toggles: Screen-reader output",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "スクリーンリーダー向け出力です。",
+  "q": "アクセシビリティ要件があるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-178",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Offer to clear context on plan accept",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "プラン承認時にコンテキストのクリアを提案します。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-179",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Record files a Bash command changes",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Bashコマンドが変更したファイルを記録します。",
+  "q": "変更ファイルの追跡は監査上有用か？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-180",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Voice dictation: Enable",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "音声入力を有効にします。",
+  "q": "音声入力を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-181",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Voice dictation: Key behavior",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "音声入力のキー動作です。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-182",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Voice dictation: Submit on release",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "キーを離したときに送信します。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-183",
+  "cat": "CC:TERMINAL",
+  "sub": "入力・操作",
+  "tool": "Claude Code",
+  "name": "Spell check",
+  "t": "G",
+  "spec": "スペルチェック設定",
+  "df": "",
+  "desc": "スペルチェックの設定です。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-184",
+  "cat": "CC:REMOTE",
+  "sub": "通知",
+  "tool": "Claude Code",
+  "name": "Agent push notifications",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "エージェントのプッシュ通知です。",
+  "q": "端末外へ通知する機能を許可するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-185",
+  "cat": "CC:REMOTE",
+  "sub": "通知",
+  "tool": "Claude Code",
+  "name": "Session recap notifications",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "セッション要約の通知です。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-186",
+  "cat": "CC:REMOTE",
+  "sub": "通知",
+  "tool": "Claude Code",
+  "name": "Input-needed notifications",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "入力待ちの通知です。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-187",
+  "cat": "CC:REMOTE",
+  "sub": "通知",
+  "tool": "Claude Code",
+  "name": "Local notification channel",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "ローカル通知のチャンネルです。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-188",
+  "cat": "CC:REMOTE",
+  "sub": "リモート",
+  "tool": "Claude Code",
+  "name": "Allow Artifact tool",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Artifactツールの利用を許可します。",
+  "q": "成果物の外部公開につながる機能を許可するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-189",
+  "cat": "CC:REMOTE",
+  "sub": "リモート",
+  "tool": "Claude Code",
+  "name": "Turn off local desktop sessions",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ローカルのデスクトップセッションを無効化します。",
+  "q": "デスクトップ版のローカルセッションを禁止するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-190",
+  "cat": "CC:REMOTE",
+  "sub": "リモート",
+  "tool": "Claude Code",
+  "name": "Connect Remote Control at startup",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "起動時にRemote Controlへ接続します。",
+  "q": "起動時の自動接続を許すか？（Network タブの Disable Remote Control との整合）",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-191",
+  "cat": "CC:REMOTE",
+  "sub": "リモート",
+  "tool": "Claude Code",
+  "name": "Allowed SSH hosts",
+  "t": "L",
+  "spec": "複数行（ホスト）",
+  "df": "空",
+  "desc": "接続を許可するSSHホストです。",
+  "q": "SSH接続先を限定するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-192",
+  "cat": "CC:REMOTE",
+  "sub": "リモート",
+  "tool": "Claude Code",
+  "name": "Cloud sessions default environment",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "クラウドセッションの既定環境です。",
+  "q": "クラウドセッションを利用させるか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-193",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Output style",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "出力スタイルです。",
+  "q": "統一が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-194",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Bash output limit",
+  "t": "N",
+  "spec": "数値（4,000–128,000）",
+  "df": "",
+  "desc": "Bash出力の上限文字数です。",
+  "q": "上限を設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-195",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Language",
+  "t": "S",
+  "spec": "言語",
+  "df": "",
+  "desc": "応答言語です。",
+  "q": "日本語に統一するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-196",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Default shell",
+  "t": "S",
+  "spec": "bash／powershell",
+  "df": "",
+  "desc": "既定のシェルです。",
+  "q": "OS別に決めるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-197",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Status line",
+  "t": "N",
+  "spec": "テキスト／コマンド",
+  "df": "",
+  "desc": "ステータス行の設定です。",
+  "q": "社内情報を表示するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-198",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Hide vim mode indicator",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "vimモード表示を隠します。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-199",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Spinner tips",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "スピナー中のヒントです。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-200",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Disable syntax highlighting",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "シンタックスハイライトを無効にします。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-201",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Reduced motion",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "アニメーションを抑えます。",
+  "q": "アクセシビリティ要件は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-202",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Show thinking summaries",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "思考要約を表示します。",
+  "q": "表示を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-203",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Footer link badges",
+  "t": "G",
+  "spec": "フッターのリンクバッジ設定",
+  "df": "",
+  "desc": "フッターのリンクバッジです。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-204",
+  "cat": "CC:INTERFACE",
+  "sub": "出力・表示",
+  "tool": "Claude Code",
+  "name": "Company announcements",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "起動時に表示する社内アナウンスです。",
+  "q": "利用ルール・注意事項を起動時に表示するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-205",
+  "cat": "CC:INTERFACE",
+  "sub": "フィードバック",
+  "tool": "Claude Code",
+  "name": "Feedback survey rate",
+  "t": "N",
+  "spec": "数値（0–1）",
+  "df": "",
+  "desc": "フィードバックアンケートの表示確率です。",
+  "q": "アンケートを抑止するか（0）？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-206",
+  "cat": "CC:INTERFACE",
+  "sub": "フィードバック",
+  "tool": "Claude Code",
+  "name": "Claude-drafted feedback",
+  "t": "S",
+  "spec": "notify／quiet／off",
+  "df": "",
+  "desc": "Claudeが下書きするフィードバックの扱いです。",
+  "q": "外部へのフィードバック送信を抑止するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-207",
+  "cat": "CC:INTERFACE",
+  "sub": "Worktree・SSH",
+  "tool": "Claude Code",
+  "name": "Worktree: Branch from",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "worktreeの作成元ブランチです。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-208",
+  "cat": "CC:INTERFACE",
+  "sub": "Worktree・SSH",
+  "tool": "Claude Code",
+  "name": "Worktree: Background session isolation",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "バックグラウンドセッションの隔離方式です。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-209",
+  "cat": "CC:INTERFACE",
+  "sub": "Worktree・SSH",
+  "tool": "Claude Code",
+  "name": "Worktree: Sparse checkout paths",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "スパースチェックアウトのパスです。",
+  "q": "巨大リポジトリで必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-210",
+  "cat": "CC:INTERFACE",
+  "sub": "Worktree・SSH",
+  "tool": "Claude Code",
+  "name": "Worktree: Symlinked dirs",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "シンボリックリンクにするディレクトリです。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-211",
+  "cat": "CC:INTERFACE",
+  "sub": "Worktree・SSH",
+  "tool": "Claude Code",
+  "name": "SSH connections",
+  "t": "G",
+  "spec": "SSH接続の定義",
+  "df": "",
+  "desc": "SSH接続先の定義を配布します。",
+  "q": "配布するSSH接続先は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-212",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Require fresh remote settings at startup",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "起動時に最新のリモート設定の取得を必須にします。",
+  "q": "設定が取得できない場合は起動させない（改ざん・古い設定防止）か？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-213",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Combining admin sources",
+  "t": "S",
+  "spec": "Highest source wins／Merge every admin source",
+  "df": "Highest source wins",
+  "desc": "複数の管理者設定ソースを結合する方法です。",
+  "q": "MDMとZscaler配布設定の併用時、最上位が勝つか、すべてマージするか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-214",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Settings from embedding host",
+  "t": "S",
+  "spec": "Drop／Merge",
+  "df": "",
+  "desc": "埋め込み元ホスト（IDE等）からの設定の扱いです。",
+  "q": "IDE由来の設定を破棄するか、マージするか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-215",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Policy helper",
+  "t": "N",
+  "spec": "テキスト（実行コマンド／パス）",
+  "df": "",
+  "desc": "ポリシーを動的に取得するヘルパーです。",
+  "q": "動的ポリシー供給を使うか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-216",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Process launcher",
+  "t": "N",
+  "spec": "テキスト（実行コマンド／パス）",
+  "df": "",
+  "desc": "プロセス起動に使うランチャーです。",
+  "q": "起動ラッパーが必要か？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-217",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Disable background agents",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "バックグラウンドエージェントを無効にします。",
+  "q": "バックグラウンド実行を禁止するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-218",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Browser tools on external pages",
+  "t": "S",
+  "spec": "Not set／Disabled",
+  "df": "Not set",
+  "desc": "外部ページでのブラウザツールの扱いです。",
+  "q": "外部サイト上のブラウザ操作を禁止するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-219",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Disable external browsing",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "外部ブラウジングを無効にします。",
+  "q": "外部ブラウジングを禁止するか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CC-220",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Disable simulator tools",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "シミュレーターツールを無効にします。",
+  "q": "無効化が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CC-221",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "Block deep link registration",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ディープリンク登録をブロックします。",
+  "q": "外部リンク起動を防ぐか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CC-222",
+  "cat": "CC:INTERFACE",
+  "sub": "設定ソース・管理",
+  "tool": "Claude Code",
+  "name": "WSL inherits Windows settings",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "WSLがWindows側の設定を継承します。",
+  "q": "WSL経由の回避を防ぐため継承させるか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "MC-CD-001",
+  "cat": "CD:GENERAL",
+  "sub": "General",
+  "tool": "Claude Desktop",
+  "name": "General（共通項目）",
+  "t": "G",
+  "spec": "Name、Priority、Enabled、Assignment、Exclusions",
+  "df": "",
+  "desc": "全ツール共通のGeneralタブです。",
+  "q": "Claude Desktop用の配布対象を開発者のみにするか、全社員にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-002",
+  "cat": "CD:CONNECTION",
+  "sub": "推論プロバイダ・認証",
+  "tool": "Claude Desktop",
+  "name": "Inference provider",
+  "t": "S",
+  "spec": "Gateway／Claude API／Bedrock／Bedrock Mantle／Vertex AI／Foundry",
+  "df": "Claude API",
+  "desc": "Claude Desktopが推論に使うプロバイダを選びます。",
+  "q": "自社契約のプロバイダ（Bedrock／Gateway等）に固定して個人契約のClaude APIを使わせないか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-003",
+  "cat": "CD:CONNECTION",
+  "sub": "推論プロバイダ・認証",
+  "tool": "Claude Desktop",
+  "name": "Credential kind",
+  "t": "S",
+  "spec": "必須。Static API key／Interactive sign-in／Helper script／OIDC／Cloud vendor profile／Workforce Identity（プロバイダにより選択肢が変わる）",
+  "df": "未選択",
+  "desc": "プロバイダに対する認証方式です。選択したプロバイダによって選べる方式が変わります。",
+  "q": "認証方式（静的キー／SSO／OIDC等）はどれを標準にするか？ 静的キー配布を避けられるか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-004",
+  "cat": "CD:CONNECTION",
+  "sub": "推論プロバイダ・認証",
+  "tool": "Claude Desktop",
+  "name": "Provider-specific endpoints / regions / timeouts",
+  "t": "G",
+  "spec": "プロバイダごとのエンドポイント・リージョン・タイムアウト項目",
+  "df": "",
+  "desc": "選択したプロバイダに応じた接続先・リージョン・タイムアウトを設定します。",
+  "q": "利用リージョン・エンドポイントの標準値は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-005",
+  "cat": "CD:CONNECTION",
+  "sub": "推論プロバイダ・認証",
+  "tool": "Claude Desktop",
+  "name": "Custom inference headers",
+  "t": "L",
+  "spec": "エントリの追加（Add entry）",
+  "df": "空",
+  "desc": "推論リクエストに付与するカスタムHTTPヘッダーです。",
+  "q": "ゲートウェイ識別用ヘッダー等が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-006",
+  "cat": "CD:CONNECTION",
+  "sub": "推論プロバイダ・認証",
+  "tool": "Claude Desktop",
+  "name": "Artifact preview iframe origin",
+  "t": "N",
+  "spec": "テキスト（例 https://renderer.example.com）",
+  "df": "空",
+  "desc": "アーティファクトプレビューを表示するiframeのオリジンです。",
+  "q": "社内レンダラーを使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-007",
+  "cat": "CD:CONNECTION",
+  "sub": "推論プロバイダ・認証",
+  "tool": "Claude Desktop",
+  "name": "Allow optional client-certificate fallback",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "クライアント証明書がない場合のフォールバックを許可します。",
+  "q": "mTLSを必須とするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-008",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Model discovery",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "利用可能なモデルを自動検出します。",
+  "q": "自動検出を許すか、リストで固定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-009",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Use 1M wherever it's available",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "利用可能な場合に1Mコンテキストを使います。",
+  "q": "1Mコンテキストの利用（コスト増）を許すか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-010",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Model list",
+  "t": "L",
+  "spec": "「Add model」で追加",
+  "df": "空（No models listed）",
+  "desc": "利用可能なモデルの一覧を管理者側で指定します。",
+  "q": "利用可能モデルを承認済みのみに限定するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-011",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Default model effort",
+  "t": "S",
+  "spec": "ドロップダウン",
+  "df": "",
+  "desc": "既定のモデル推論労力です。",
+  "q": "既定を設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-012",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Always start with default model",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "常に既定モデルでセッションを開始します。",
+  "q": "既定モデル固定にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-013",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Show estimated cost",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "推定コストを表示します。",
+  "q": "コスト可視化を利用者に見せるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-014",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Price multiplier",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "価格の倍率です。",
+  "q": "契約単価に合わせるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-015",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Model pricing",
+  "t": "G",
+  "spec": "モデル別価格",
+  "df": "",
+  "desc": "モデルごとの価格を設定します。",
+  "q": "価格表を配布するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-016",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Model catalog metadata",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "モデルカタログのメタデータを使います。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-017",
+  "cat": "CD:CONNECTION",
+  "sub": "Models",
+  "tool": "Claude Desktop",
+  "name": "Model catalog URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "モデルカタログのURLです。",
+  "q": "社内カタログを使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-018",
+  "cat": "CD:CONNECTION",
+  "sub": "ネットワーク",
+  "tool": "Claude Desktop",
+  "name": "Network proxy: Proxy server URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "使用するプロキシサーバーのURLです。",
+  "q": "社内プロキシ構成と整合するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-019",
+  "cat": "CD:CONNECTION",
+  "sub": "ネットワーク",
+  "tool": "Claude Desktop",
+  "name": "Network proxy: PAC URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "PACファイルのURLです。",
+  "q": "PAC配布を使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-020",
+  "cat": "CD:CONNECTION",
+  "sub": "ネットワーク",
+  "tool": "Claude Desktop",
+  "name": "Workspace VM network: Enable IPv6",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ワークスペースVMでIPv6を有効にします。",
+  "q": "IPv6を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-021",
+  "cat": "CD:WORKSPACE",
+  "sub": "Allowed surfaces",
+  "tool": "Claude Desktop",
+  "name": "Allow Cowork",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "Cowork機能を許可します。",
+  "q": "Coworkを許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-022",
+  "cat": "CD:WORKSPACE",
+  "sub": "Allowed surfaces",
+  "tool": "Claude Desktop",
+  "name": "Allow Code",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "Code（Claude Code）機能を許可します。",
+  "q": "DesktopのCodeサーフェスを許可するか？（CLI版Claude Codeの統制との二重管理は？）",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-023",
+  "cat": "CD:WORKSPACE",
+  "sub": "Allowed surfaces",
+  "tool": "Claude Desktop",
+  "name": "Allow Chat",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Chat機能を許可します。",
+  "q": "一般Chat利用を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-024",
+  "cat": "CD:WORKSPACE",
+  "sub": "Allowed surfaces",
+  "tool": "Claude Desktop",
+  "name": "Desktop home",
+  "t": "S",
+  "spec": "Not set／Standard／Off: Code only",
+  "df": "Not set",
+  "desc": "デスクトップのホーム画面の構成です。",
+  "q": "Codeのみに限定するホーム構成にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-025",
+  "cat": "CD:WORKSPACE",
+  "sub": "Code surface",
+  "tool": "Claude Desktop",
+  "name": "Disable local Code sessions",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ローカルのCodeセッションを無効にします。",
+  "q": "Desktop経由のローカルCodeを禁止するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-026",
+  "cat": "CD:WORKSPACE",
+  "sub": "Code surface",
+  "tool": "Claude Desktop",
+  "name": "Block WSL sessions",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "WSLセッションをブロックします。",
+  "q": "WSLセッションの扱いは既定（ブロック）のままでよいか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-027",
+  "cat": "CD:WORKSPACE",
+  "sub": "Code surface",
+  "tool": "Claude Desktop",
+  "name": "Corporate launcher",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "企業ランチャー経由での起動に限定します。",
+  "q": "企業ランチャーの運用を採用するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-028",
+  "cat": "CD:WORKSPACE",
+  "sub": "Code surface",
+  "tool": "Claude Desktop",
+  "name": "SSH host allowlist",
+  "t": "L",
+  "spec": "複数行（ホスト）",
+  "df": "空",
+  "desc": "接続を許可するSSHホストです。",
+  "q": "SSH接続先を限定するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-029",
+  "cat": "CD:WORKSPACE",
+  "sub": "Code surface",
+  "tool": "Claude Desktop",
+  "name": "SSH connections",
+  "t": "G",
+  "spec": "SSH接続の定義",
+  "df": "",
+  "desc": "SSH接続先の定義です。",
+  "q": "配布する接続先は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-030",
+  "cat": "CD:WORKSPACE",
+  "sub": "Code surface",
+  "tool": "Claude Desktop",
+  "name": "SSH client program",
+  "t": "N",
+  "spec": "テキスト（パス）",
+  "df": "",
+  "desc": "使用するSSHクライアントです。",
+  "q": "標準以外のSSHクライアントを使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-031",
+  "cat": "CD:WORKSPACE",
+  "sub": "Code surface",
+  "tool": "Claude Desktop",
+  "name": "SSH connection engine",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "SSH接続エンジンです。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-032",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allowed egress hosts",
+  "t": "L",
+  "spec": "複数行（ホスト）",
+  "df": "空",
+  "desc": "外向き通信を許可するホストです。",
+  "q": "許可ホストの一覧は？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-033",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allowed workspace folders",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "ワークスペースとして許可するフォルダです。",
+  "q": "作業を許可するフォルダを限定するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-034",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Block reads outside working dirs",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "作業ディレクトリ外の読み取りをブロックします。",
+  "q": "作業ディレクトリ外の読取を禁止するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-035",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allow Auto mode",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Autoモードを許可します。",
+  "q": "自動承認モードを許可するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-036",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Disable bypass permissions mode",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "許可スキップ（bypass）モードを無効にします。",
+  "q": "bypassモードを禁止するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-037",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Disable bundled skills/workflows",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "同梱のSkill／ワークフローを無効にします。",
+  "q": "同梱Skillを無効にするか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-038",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Scan user-created skills",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ユーザー作成のSkillをスキャンします。",
+  "q": "自作Skillをスキャン対象にするか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-039",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allow user-created skills",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "ユーザーによるSkill作成を許可します。",
+  "q": "自作Skillを許可するか？（許可Skillのみ運用との整合は？）",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-040",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allow user-added marketplaces",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "ユーザーによるマーケットプレイス追加を許可します。",
+  "q": "承認外マーケットの追加を禁止するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-041",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allow user-added plugins",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "ユーザーによるプラグイン追加を許可します。",
+  "q": "承認外プラグインの追加を禁止するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-042",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allow scheduled tasks",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "スケジュールタスクを許可します。",
+  "q": "無人実行を許すか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-043",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allow keep awake",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "スリープ防止を許可します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-044",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allow Developer Mode",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "Developer Modeを許可します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-045",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Quick Entry shortcut",
+  "t": "N",
+  "spec": "ショートカット指定",
+  "df": "",
+  "desc": "クイックエントリーのショートカットです。",
+  "q": "統一が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-046",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allow screenshots",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "スクリーンショットを許可します。",
+  "q": "画面共有・撮影を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-047",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Allow sharing files open in other apps",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "他アプリで開いているファイルの共有を許可します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-048",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Disable Claude.ai sign-in",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On（原データの『[all on]』表記）",
+  "desc": "Claude.aiアカウントでのサインインを無効にします。※原データでは [all on] の並びに含まれる表記のため、実際の既定値・挙動はUIで要確認です。",
+  "q": "個人のClaude.aiアカウントでのサインインを禁止するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-049",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Disable claude:// deep-link",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "claude:// ディープリンクを無効にします。",
+  "q": "外部リンクからの起動を防ぐか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-050",
+  "cat": "CD:WORKSPACE",
+  "sub": "General restrictions",
+  "tool": "Claude Desktop",
+  "name": "Skip WebFetch domain check",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "WebFetchのドメインチェックを省略します。",
+  "q": "ドメインチェックは維持するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-051",
+  "cat": "CD:WORKSPACE",
+  "sub": "Built-in browser / Organization instructions",
+  "tool": "Claude Desktop",
+  "name": "Allow built-in browser",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "組み込みブラウザを許可します。",
+  "q": "ブラウザ操作を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-052",
+  "cat": "CD:WORKSPACE",
+  "sub": "Built-in browser / Organization instructions",
+  "tool": "Claude Desktop",
+  "name": "Organization instructions",
+  "t": "N",
+  "spec": "テキスト（最大3,000文字）",
+  "df": "空",
+  "desc": "組織共通の指示を配布します。",
+  "q": "利用ルール・禁止事項を指示として配布するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-053",
+  "cat": "CD:WORKSPACE",
+  "sub": "Tools",
+  "tool": "Claude Desktop",
+  "name": "Built-in tool policy",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "組み込みツール全体のポリシーです。",
+  "q": "ツールの基本方針（許可／確認／拒否）は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-054",
+  "cat": "CD:WORKSPACE",
+  "sub": "Tools",
+  "tool": "Claude Desktop",
+  "name": "Disabled built-in tools",
+  "t": "L",
+  "spec": "22ツールから選択",
+  "df": "",
+  "desc": "無効にする組み込みツールを選びます。",
+  "q": "無効にするツールは？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-055",
+  "cat": "CD:WORKSPACE",
+  "sub": "Tools",
+  "tool": "Claude Desktop",
+  "name": "Enable tool search",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ツール検索機能を有効にします。",
+  "q": "有効にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-056",
+  "cat": "CD:WORKSPACE",
+  "sub": "Chat restrictions / Claude.ai data import",
+  "tool": "Claude Desktop",
+  "name": "Advanced file analysis",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Chatでの高度なファイル分析を許可します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-057",
+  "cat": "CD:WORKSPACE",
+  "sub": "Chat restrictions / Claude.ai data import",
+  "tool": "Claude Desktop",
+  "name": "Claude.ai data import: Enable import",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Claude.aiのデータ取り込みを有効にします。",
+  "q": "個人アカウントからのデータ移行を許可するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-058",
+  "cat": "CD:WORKSPACE",
+  "sub": "Chat restrictions / Claude.ai data import",
+  "tool": "Claude Desktop",
+  "name": "Claude.ai data import: Allowed orgs",
+  "t": "L",
+  "spec": "複数行（組織）",
+  "df": "空",
+  "desc": "取り込みを許可する組織です。",
+  "q": "取り込み元を限定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-059",
+  "cat": "CD:WORKSPACE",
+  "sub": "Chat restrictions / Claude.ai data import",
+  "tool": "Claude Desktop",
+  "name": "Claude.ai data import: Auto-import earlier sessions",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "過去のセッションを自動取り込みします。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-060",
+  "cat": "CD:WORKSPACE",
+  "sub": "Chat restrictions / Claude.ai data import",
+  "tool": "Claude Desktop",
+  "name": "Claude.ai data import: Enable session export",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "セッションのエクスポートを有効にします。",
+  "q": "エクスポートを許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-061",
+  "cat": "CD:WORKSPACE",
+  "sub": "Chat restrictions / Claude.ai data import",
+  "tool": "Claude Desktop",
+  "name": "Claude.ai data import: Import prompt banner",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "取り込み案内のバナー文言です。",
+  "q": "案内文を設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-062",
+  "cat": "CD:WORKSPACE",
+  "sub": "Chat restrictions / Claude.ai data import",
+  "tool": "Claude Desktop",
+  "name": "Claude.ai data import: Export URL / OAuth issuer / Client ID",
+  "t": "G",
+  "spec": "Export URL、OAuth issuer、Client ID",
+  "df": "",
+  "desc": "エクスポート連携の接続情報です。",
+  "q": "連携先を設けるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-063",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "Allow desktop extensions",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "デスクトップ拡張を許可します。",
+  "q": "拡張（MCPB等）を許可するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-064",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "Managed MCP servers",
+  "t": "L",
+  "spec": "MCPサーバー定義のリスト",
+  "df": "空",
+  "desc": "管理者が配布するMCPサーバーです。",
+  "q": "承認済みMCPのみ配布するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-065",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "Allow persistent tool approvals",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "ツール承認の永続化を許可します。",
+  "q": "一度承認したツールを以後確認なしで許すか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-066",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "Scheduled-task tool approval lifetime",
+  "t": "N",
+  "spec": "期間",
+  "df": "",
+  "desc": "スケジュールタスクのツール承認の有効期間です。",
+  "q": "無人実行の承認期限は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-067",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "Allow local MCP servers",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "ローカルMCPサーバーを許可します。",
+  "q": "ローカルMCPを許可するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-068",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "M365 native sign-in broker",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "M365のネイティブサインインブローカーです。",
+  "q": "M365連携のSSOを使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-069",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "Allowed plugin MCP servers",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "許可するプラグインMCPサーバーです。",
+  "q": "許可リストは？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-070",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "Blocked plugin MCP servers",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "拒否するプラグインMCPサーバーです。",
+  "q": "拒否リストは？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-071",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "M365 sign-in with Windows account",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "Windowsアカウントを使ったM365サインインです。",
+  "q": "使用するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-072",
+  "cat": "CD:CONNECTORS",
+  "sub": "Connectors & extensions",
+  "tool": "Claude Desktop",
+  "name": "MCP tool call timeout",
+  "t": "N",
+  "spec": "数値（60–3600秒）",
+  "df": "",
+  "desc": "MCPツール呼び出しのタイムアウトです。",
+  "q": "設定が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-073",
+  "cat": "CD:TELEMETRY",
+  "sub": "Anthropic telemetry",
+  "tool": "Claude Desktop",
+  "name": "Org UUID",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "組織UUIDです。",
+  "q": "自社組織UUIDを設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-074",
+  "cat": "CD:TELEMETRY",
+  "sub": "Anthropic telemetry",
+  "tool": "Claude Desktop",
+  "name": "Block essential telemetry",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "必須テレメトリをブロックします。",
+  "q": "ブロックするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-075",
+  "cat": "CD:TELEMETRY",
+  "sub": "Anthropic telemetry",
+  "tool": "Claude Desktop",
+  "name": "Block nonessential telemetry",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "非必須テレメトリをブロックします。",
+  "q": "外部送信を抑止するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-076",
+  "cat": "CD:TELEMETRY",
+  "sub": "Anthropic telemetry",
+  "tool": "Claude Desktop",
+  "name": "Block nonessential services",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "非必須サービスをブロックします。",
+  "q": "ブロックするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-077",
+  "cat": "CD:TELEMETRY",
+  "sub": "OpenTelemetry・Updates",
+  "tool": "Claude Desktop",
+  "name": "OpenTelemetry: OTLP endpoint",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "OTLPエンドポイントです。",
+  "q": "社内収集基盤へ送るか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-078",
+  "cat": "CD:TELEMETRY",
+  "sub": "OpenTelemetry・Updates",
+  "tool": "Claude Desktop",
+  "name": "Block auto-updates",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "自動更新をブロックします。",
+  "q": "更新を管理側で制御するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-079",
+  "cat": "CD:TELEMETRY",
+  "sub": "OpenTelemetry・Updates",
+  "tool": "Claude Desktop",
+  "name": "Auto-update enforcement window",
+  "t": "N",
+  "spec": "数値（1–72時間）",
+  "df": "",
+  "desc": "自動更新を強制する期間です。",
+  "q": "更新強制期限は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-080",
+  "cat": "CD:TELEMETRY",
+  "sub": "OpenTelemetry・Updates",
+  "tool": "Claude Desktop",
+  "name": "Check releases.claude.com",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "releases.claude.com の確認を行います。",
+  "q": "外部確認を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-081",
+  "cat": "CD:TELEMETRY",
+  "sub": "OpenTelemetry・Updates",
+  "tool": "Claude Desktop",
+  "name": "Release channel",
+  "t": "S",
+  "spec": "stable／staggered",
+  "df": "",
+  "desc": "リリースチャネルです。",
+  "q": "stable を標準にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-082",
+  "cat": "CD:TELEMETRY",
+  "sub": "OpenTelemetry・Updates",
+  "tool": "Claude Desktop",
+  "name": "Max version",
+  "t": "N",
+  "spec": "テキスト（バージョン）",
+  "df": "",
+  "desc": "許可する最大バージョンです。",
+  "q": "上限を設けるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-083",
+  "cat": "CD:TELEMETRY",
+  "sub": "OpenTelemetry・Updates",
+  "tool": "Claude Desktop",
+  "name": "Config relaunch window max",
+  "t": "N",
+  "spec": "数値（最大336時間）",
+  "df": "",
+  "desc": "設定反映のための再起動猶予の最大値です。",
+  "q": "再起動猶予は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-084",
+  "cat": "CD:TELEMETRY",
+  "sub": "OpenTelemetry・Updates",
+  "tool": "Claude Desktop",
+  "name": "Config re-check interval",
+  "t": "N",
+  "spec": "数値（2–30分）",
+  "df": "",
+  "desc": "設定の再確認間隔です。",
+  "q": "再確認間隔は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-085",
+  "cat": "CD:USAGE",
+  "sub": "Usage limits / Session retention",
+  "tool": "Claude Desktop",
+  "name": "Max tokens per window",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "ウィンドウあたりの最大トークン数です。",
+  "q": "利用上限を設けるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-086",
+  "cat": "CD:USAGE",
+  "sub": "Usage limits / Session retention",
+  "tool": "Claude Desktop",
+  "name": "Session retention: Chat retention days",
+  "t": "N",
+  "spec": "数値（日）",
+  "df": "",
+  "desc": "Chatセッションの保持日数です。",
+  "q": "保持期間の標準は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-087",
+  "cat": "CD:USAGE",
+  "sub": "Usage limits / Session retention",
+  "tool": "Claude Desktop",
+  "name": "Session retention: Cowork retention days",
+  "t": "N",
+  "spec": "数値（日）",
+  "df": "",
+  "desc": "Coworkセッションの保持日数です。",
+  "q": "保持期間の標準は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-088",
+  "cat": "CD:USAGE",
+  "sub": "Usage limits / Session retention",
+  "tool": "Claude Desktop",
+  "name": "Session retention: Code retention days",
+  "t": "N",
+  "spec": "数値（日）",
+  "df": "",
+  "desc": "Codeセッションの保持日数です。",
+  "q": "保持期間の標準は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-089",
+  "cat": "CD:USAGE",
+  "sub": "Usage limits / Session retention",
+  "tool": "Claude Desktop",
+  "name": "Session retention: Suspend session deletion",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "セッション削除を一時停止します（リーガルホールド等）。",
+  "q": "調査時に削除を停止する運用か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-090",
+  "cat": "CD:APPEARANCE",
+  "sub": "Appearance",
+  "tool": "Claude Desktop",
+  "name": "End-user attribution",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "利用者の帰属表示です。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-091",
+  "cat": "CD:APPEARANCE",
+  "sub": "Appearance",
+  "tool": "Claude Desktop",
+  "name": "Organization banner: Show",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "組織バナーを表示します。",
+  "q": "利用ルールのバナーを表示するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-092",
+  "cat": "CD:APPEARANCE",
+  "sub": "Appearance",
+  "tool": "Claude Desktop",
+  "name": "Organization banner: Text",
+  "t": "N",
+  "spec": "テキスト（最大200文字）",
+  "df": "",
+  "desc": "バナーの文言です。",
+  "q": "文言は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-093",
+  "cat": "CD:APPEARANCE",
+  "sub": "Appearance",
+  "tool": "Claude Desktop",
+  "name": "Organization banner: BG / Text colors",
+  "t": "N",
+  "spec": "色指定",
+  "df": "",
+  "desc": "バナーの背景色・文字色です。",
+  "q": "指定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-094",
+  "cat": "CD:APPEARANCE",
+  "sub": "Appearance",
+  "tool": "Claude Desktop",
+  "name": "Organization banner: Link URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "バナーのリンク先です。",
+  "q": "社内ポリシーページへ誘導するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-095",
+  "cat": "CD:APPEARANCE",
+  "sub": "Appearance",
+  "tool": "Claude Desktop",
+  "name": "Deployment display name",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "配布環境の表示名です。",
+  "q": "表示名は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-096",
+  "cat": "CD:APPEARANCE",
+  "sub": "Appearance",
+  "tool": "Claude Desktop",
+  "name": "Hide feature announcements",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "機能告知を非表示にします。",
+  "q": "非表示にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-097",
+  "cat": "CD:APPEARANCE",
+  "sub": "Appearance",
+  "tool": "Claude Desktop",
+  "name": "Hide config deprecation warnings",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "設定の非推奨警告を非表示にします。",
+  "q": "非表示にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-098",
+  "cat": "CD:PLUGINS",
+  "sub": "Plugins & skills",
+  "tool": "Claude Desktop",
+  "name": "Organization plugin settings",
+  "t": "G",
+  "spec": "組織プラグイン設定",
+  "df": "",
+  "desc": "組織としてのプラグイン設定です。",
+  "q": "社内標準プラグインを配布するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-099",
+  "cat": "CD:PLUGINS",
+  "sub": "Plugins & skills",
+  "tool": "Claude Desktop",
+  "name": "Plugin marketplaces",
+  "t": "L",
+  "spec": "マーケットプレイス一覧",
+  "df": "",
+  "desc": "利用するマーケットプレイスです。",
+  "q": "承認済みマーケットのみとするか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CD-100",
+  "cat": "CD:PLUGINS",
+  "sub": "Plugins & skills",
+  "tool": "Claude Desktop",
+  "name": "Organization sharing endpoint: URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "組織共有エンドポイントのURLです。",
+  "q": "社内共有基盤を使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-101",
+  "cat": "CD:PLUGINS",
+  "sub": "Plugins & skills",
+  "tool": "Claude Desktop",
+  "name": "Organization sharing endpoint: Auth",
+  "t": "S",
+  "spec": "認証設定",
+  "df": "",
+  "desc": "組織共有エンドポイントの認証です。",
+  "q": "認証方式は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CD-102",
+  "cat": "CD:SOURCE",
+  "sub": "Source",
+  "tool": "Claude Desktop",
+  "name": "Bootstrap config URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "ブートストラップ設定のURLです。",
+  "q": "設定の配布元（Zscaler／MDM）をどう構成するか？",
+  "flag": "重要"
+ },
+ {
+  "id": "MC-CX-001",
+  "cat": "CX:GENERAL",
+  "sub": "General",
+  "tool": "Codex",
+  "name": "General（共通項目）",
+  "t": "G",
+  "spec": "Name、Priority、Enabled、Assignment、Exclusions",
+  "df": "",
+  "desc": "全ツール共通のGeneralタブです。",
+  "q": "Codexを利用許可する対象者・部門は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-002",
+  "cat": "CX:WEB",
+  "sub": "Web search",
+  "tool": "Codex",
+  "name": "Allowed web-search modes",
+  "t": "L",
+  "spec": "disabled／cached／indexed／live の複数選択",
+  "df": "",
+  "desc": "利用を許可するWeb検索モードです。",
+  "q": "ライブWeb検索（live）を許可するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-003",
+  "cat": "CX:WEB",
+  "sub": "Desktop app requirements",
+  "tool": "Codex",
+  "name": "Desktop app requirements: Restrict destinations",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "デスクトップアプリの接続先を制限します。",
+  "q": "接続先制限を維持するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-004",
+  "cat": "CX:WEB",
+  "sub": "Desktop app requirements",
+  "tool": "Codex",
+  "name": "Desktop app requirements: Domains",
+  "t": "L",
+  "spec": "複数行（ドメイン）",
+  "df": "空",
+  "desc": "デスクトップアプリが接続を許可されるドメインです。",
+  "q": "許可ドメインの一覧は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-005",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: Enable sandboxed networking",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "サンドボックス内のネットワークを有効にします。",
+  "q": "サンドボックス内通信を許可するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-006",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: HTTP / SOCKS5 listener ports",
+  "t": "N",
+  "spec": "数値（ポート）",
+  "df": "",
+  "desc": "HTTP／SOCKS5リスナーのポートです。",
+  "q": "ポート固定が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-007",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: Upstream proxy chaining",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "上流プロキシへの連鎖を許可します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-008",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: Non-loopback listeners",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ループバック以外でのリッスンを許可します。",
+  "q": "許可しない（Off）でよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-009",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: Any Unix socket",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "任意のUnixソケットを許可します。",
+  "q": "許可しない（Off）でよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-010",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: Domain policy",
+  "t": "G",
+  "spec": "ドメインポリシー",
+  "df": "",
+  "desc": "ドメイン単位のポリシー定義です。",
+  "q": "ドメイン方針は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-011",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: Allowed / Denied domains",
+  "t": "L",
+  "spec": "複数行（ドメイン）",
+  "df": "空",
+  "desc": "許可／拒否するドメインです。",
+  "q": "許可・拒否ドメインの一覧は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-012",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: Only allow rules count",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "許可ルールだけを有効にします。",
+  "q": "許可リスト運用にするか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-013",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: Unix socket policy",
+  "t": "G",
+  "spec": "Unixソケットポリシー",
+  "df": "",
+  "desc": "Unixソケットのポリシーです。",
+  "q": "方針は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-014",
+  "cat": "CX:WEB",
+  "sub": "Network requirements",
+  "tool": "Codex",
+  "name": "Network requirements: Allow local network access",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ローカルネットワークへのアクセスを許可します。",
+  "q": "許可しない（Off）でよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-015",
+  "cat": "CX:APPROVALS",
+  "sub": "Windows sandbox",
+  "tool": "Codex",
+  "name": "Windows sandbox: Allowed implementations",
+  "t": "L",
+  "spec": "選択（複数）",
+  "df": "",
+  "desc": "許可するWindowsサンドボックスの実装です。",
+  "q": "Windowsでの実装の標準は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-016",
+  "cat": "CX:APPROVALS",
+  "sub": "Windows sandbox",
+  "tool": "Codex",
+  "name": "Windows sandbox: Allow MXC sandbox",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "MXCサンドボックスを許可します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-017",
+  "cat": "CX:APPROVALS",
+  "sub": "承認・サンドボックス",
+  "tool": "Codex",
+  "name": "Allowed approval policies",
+  "t": "L",
+  "spec": "untrusted／on-request／on-failure／never／granular の複数選択",
+  "df": "",
+  "desc": "利用を許可する承認ポリシーです。",
+  "q": "never（承認なし）を禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-018",
+  "cat": "CX:APPROVALS",
+  "sub": "承認・サンドボックス",
+  "tool": "Codex",
+  "name": "Allowed sandbox modes",
+  "t": "L",
+  "spec": "read-only／workspace-write／danger-full-access の複数選択",
+  "df": "",
+  "desc": "利用を許可するサンドボックスモードです。",
+  "q": "danger-full-access を禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-019",
+  "cat": "CX:APPROVALS",
+  "sub": "承認・サンドボックス",
+  "tool": "Codex",
+  "name": "Allowed approvals reviewers",
+  "t": "L",
+  "spec": "auto_review／user の複数選択",
+  "df": "",
+  "desc": "承認のレビュー担当（自動レビュー／ユーザー）の許可範囲です。",
+  "q": "自動レビューを許可するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-020",
+  "cat": "CX:APPROVALS",
+  "sub": "承認・サンドボックス",
+  "tool": "Codex",
+  "name": "Automatic review requirements",
+  "t": "G",
+  "spec": "自動レビューの要件",
+  "df": "",
+  "desc": "自動レビューを使う場合の要件です。",
+  "q": "要件は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-021",
+  "cat": "CX:APPROVALS",
+  "sub": "承認・サンドボックス",
+  "tool": "Codex",
+  "name": "Host-specific sandbox modes",
+  "t": "G",
+  "spec": "ホスト別のサンドボックスモード",
+  "df": "",
+  "desc": "ホスト（OS）別に許可するモードです。",
+  "q": "OS別の例外が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-022",
+  "cat": "CX:EXEC",
+  "sub": "Execution",
+  "tool": "Codex",
+  "name": "Allow login shells",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ログインシェルの利用を許可します。",
+  "q": "許可しない（Off）でよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-023",
+  "cat": "CX:EXEC",
+  "sub": "Execution",
+  "tool": "Codex",
+  "name": "Exec policy rules",
+  "t": "G",
+  "spec": "実行ポリシールール",
+  "df": "",
+  "desc": "コマンド実行のポリシールールです。",
+  "q": "許可・禁止コマンドの標準は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-024",
+  "cat": "CX:EXEC",
+  "sub": "Execution",
+  "tool": "Codex",
+  "name": "Permission profiles",
+  "t": "G",
+  "spec": "パーミッションプロファイル定義",
+  "df": "",
+  "desc": "パーミッションプロファイルを定義します。",
+  "q": "標準プロファイルは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-025",
+  "cat": "CX:EXEC",
+  "sub": "Execution",
+  "tool": "Codex",
+  "name": "Allowed permission profiles",
+  "t": "L",
+  "spec": "選択（複数）",
+  "df": "",
+  "desc": "利用を許可するパーミッションプロファイルです。",
+  "q": "許可プロファイルは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-026",
+  "cat": "CX:MODEL",
+  "sub": "Model defaults",
+  "tool": "Codex",
+  "name": "Additional developer instructions",
+  "t": "N",
+  "spec": "テキスト（複数行）",
+  "df": "",
+  "desc": "追加の開発者向け指示です。",
+  "q": "組織ルールを指示として配布するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-027",
+  "cat": "CX:MODEL",
+  "sub": "Model defaults",
+  "tool": "Codex",
+  "name": "Model provider(s)",
+  "t": "G",
+  "spec": "モデルプロバイダの定義",
+  "df": "",
+  "desc": "利用するモデルプロバイダです。",
+  "q": "自社契約のプロバイダに限定するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-028",
+  "cat": "CX:MODEL",
+  "sub": "Model defaults",
+  "tool": "Codex",
+  "name": "Default model",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "既定のモデルです。",
+  "q": "標準モデルは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-029",
+  "cat": "CX:MODEL",
+  "sub": "Model defaults",
+  "tool": "Codex",
+  "name": "Reasoning effort",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "推論の労力レベルです。",
+  "q": "既定は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-030",
+  "cat": "CX:MODEL",
+  "sub": "Model defaults",
+  "tool": "Codex",
+  "name": "Service tier",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "サービスティアです。",
+  "q": "既定は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-031",
+  "cat": "CX:MCP",
+  "sub": "MCP, plugins & apps",
+  "tool": "Codex",
+  "name": "MCP server requirements",
+  "t": "G",
+  "spec": "MCPサーバーの要件",
+  "df": "",
+  "desc": "利用できるMCPサーバーの要件を定義します。",
+  "q": "承認MCPのみに限定するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-032",
+  "cat": "CX:MCP",
+  "sub": "MCP, plugins & apps",
+  "tool": "Codex",
+  "name": "Marketplace requirements: Only allow listed sources",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "リストにあるソースだけを許可します。",
+  "q": "許可ソース限定にするか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-033",
+  "cat": "CX:MCP",
+  "sub": "MCP, plugins & apps",
+  "tool": "Codex",
+  "name": "Marketplace requirements: Allowed sources",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "許可するマーケットプレイスのソースです。",
+  "q": "承認ソースは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-034",
+  "cat": "CX:MCP",
+  "sub": "MCP, plugins & apps",
+  "tool": "Codex",
+  "name": "Plugin MCP requirements",
+  "t": "G",
+  "spec": "プラグインMCPの要件",
+  "df": "",
+  "desc": "プラグイン同梱のMCPの要件です。",
+  "q": "プラグインMCPの扱いは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-035",
+  "cat": "CX:MCP",
+  "sub": "MCP, plugins & apps",
+  "tool": "Codex",
+  "name": "App requirements",
+  "t": "G",
+  "spec": "アプリの要件",
+  "df": "",
+  "desc": "利用できるアプリの要件です。",
+  "q": "許可アプリは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-036",
+  "cat": "CX:HOOKS",
+  "sub": "Hooks",
+  "tool": "Codex",
+  "name": "Custom hooks",
+  "t": "G",
+  "spec": "11イベント／トリガーマッチャー",
+  "df": "",
+  "desc": "指定イベントでコマンドを実行するHookを定義します。",
+  "q": "標準Hookを配布するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-037",
+  "cat": "CX:HOOKS",
+  "sub": "Hooks",
+  "tool": "Codex",
+  "name": "Managed hooks only",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "管理ポリシーのHookだけを有効にします。",
+  "q": "ユーザーHookを禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-038",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "Configuration server: Base URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "設定サーバーのベースURLです。",
+  "q": "利用する設定サーバーは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-039",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "Company sign-in: Auth URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "会社サインインの認可URLです。",
+  "q": "IdP設定は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-040",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "Company sign-in: Token URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "トークンエンドポイントURLです。",
+  "q": "IdP設定は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-041",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "Company sign-in: Client ID",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "クライアントIDです。",
+  "q": "IdP設定は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-042",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "Company sign-in: Scopes",
+  "t": "L",
+  "spec": "スコープ",
+  "df": "",
+  "desc": "要求するスコープです。",
+  "q": "スコープは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-043",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "Company sign-in: Resource",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "リソース指定です。",
+  "q": "指定が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-044",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "Company sign-in: Redirect port",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "リダイレクトのポートです。",
+  "q": "ポート固定が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-045",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "Allowed login methods",
+  "t": "L",
+  "spec": "chatgpt／api の複数選択",
+  "df": "",
+  "desc": "許可するログイン方法です。",
+  "q": "個人のChatGPTアカウントログインを禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-046",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "Allowed ChatGPT workspaces",
+  "t": "L",
+  "spec": "ワークスペースID一覧",
+  "df": "",
+  "desc": "許可するChatGPTワークスペースです。",
+  "q": "自社ワークスペースに限定するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-047",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "CLI credential store",
+  "t": "S",
+  "spec": "file／keyring／auto／ephemeral",
+  "df": "",
+  "desc": "CLIの認証情報の保管方法です。",
+  "q": "平文ファイル保存を避けるか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-048",
+  "cat": "CX:SIGNIN",
+  "sub": "Sign-in",
+  "tool": "Codex",
+  "name": "ChatGPT base URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "ChatGPTのベースURLです。",
+  "q": "変更が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-049",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Feedback",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "フィードバック送信です。",
+  "q": "外部送信を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-050",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Allow Browser Use & Computer Use",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "BrowserUse／ComputerUse機能を許可します。",
+  "q": "画面操作系機能を許可するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-051",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Computer Use: while locked",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "画面ロック中のComputer Useの扱いです。",
+  "q": "ロック中の動作を許すか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-052",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Computer Use: persistent approvals",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "承認の永続化です。",
+  "q": "永続承認を許すか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-053",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Computer Use: default app access",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "アプリアクセスの既定です。",
+  "q": "既定は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-054",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Computer Use: macOS bundle IDs",
+  "t": "L",
+  "spec": "複数行",
+  "df": "",
+  "desc": "対象のmacOSバンドルIDです。",
+  "q": "対象アプリは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-055",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Computer Use: Windows AUMIDs & signed executables",
+  "t": "L",
+  "spec": "複数行",
+  "df": "",
+  "desc": "対象のWindows AUMIDと署名済み実行ファイルです。",
+  "q": "対象アプリは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-056",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Browser Use: WebMCP",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "WebMCPの扱いです。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-057",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Browser Use: history access",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "閲覧履歴アクセスの扱いです。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-058",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Browser Use: skip auto review",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "自動レビューを省略します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-059",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Browser Use: all-site persistent approvals",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "全サイトの永続承認です。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-060",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Browser Use: Fallback origin policy",
+  "t": "S",
+  "spec": "Site access／Downloads／Uploads／Full CDP／Auto review",
+  "df": "",
+  "desc": "フォールバック時のオリジンポリシーです。",
+  "q": "どれを許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-061",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Browser Use: Origin rules",
+  "t": "G",
+  "spec": "オリジンルール",
+  "df": "",
+  "desc": "オリジンごとのルールです。",
+  "q": "許可・禁止オリジンは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-062",
+  "cat": "CX:DATA",
+  "sub": "Feedback・Browser/Computer Use",
+  "tool": "Codex",
+  "name": "Built-in browser pane",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "組み込みブラウザペインです。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-063",
+  "cat": "CX:DATA",
+  "sub": "データ所在・機能要件",
+  "tool": "Codex",
+  "name": "Data residency",
+  "t": "S",
+  "spec": "選択",
+  "df": "us",
+  "desc": "データ所在地です。",
+  "q": "国内リージョン要件はあるか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-064",
+  "cat": "CX:DATA",
+  "sub": "データ所在・機能要件",
+  "tool": "Codex",
+  "name": "Feature requirements",
+  "t": "G",
+  "spec": "機能要件",
+  "df": "",
+  "desc": "機能ごとの要件です。",
+  "q": "制限したい機能は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-065",
+  "cat": "CX:DATA",
+  "sub": "データ所在・機能要件",
+  "tool": "Codex",
+  "name": "Allow remote control",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "リモートコントロールを許可します。",
+  "q": "許可しない（Off）でよいか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-066",
+  "cat": "CX:DATA",
+  "sub": "データ所在・機能要件",
+  "tool": "Codex",
+  "name": "Allow Appshots",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "Appshotsを許可します。",
+  "q": "許可しない（Off）でよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-067",
+  "cat": "CX:FILES",
+  "sub": "Files & updates",
+  "tool": "Codex",
+  "name": "State directory",
+  "t": "N",
+  "spec": "テキスト（パス）",
+  "df": "",
+  "desc": "状態保存ディレクトリです。",
+  "q": "保存先を指定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-068",
+  "cat": "CX:FILES",
+  "sub": "Files & updates",
+  "tool": "Codex",
+  "name": "Log directory",
+  "t": "N",
+  "spec": "テキスト（パス）",
+  "df": "",
+  "desc": "ログ保存ディレクトリです。",
+  "q": "ログ収集の仕組みと整合させるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-069",
+  "cat": "CX:FILES",
+  "sub": "Files & updates",
+  "tool": "Codex",
+  "name": "Model catalog",
+  "t": "N",
+  "spec": "テキスト／パス",
+  "df": "",
+  "desc": "モデルカタログです。",
+  "q": "社内カタログを使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CX-070",
+  "cat": "CX:FILES",
+  "sub": "Files & updates",
+  "tool": "Codex",
+  "name": "Check for updates on startup",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "起動時にアップデートを確認します。",
+  "q": "外部確認を許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-001",
+  "cat": "CU:GENERAL",
+  "sub": "General",
+  "tool": "Cursor",
+  "name": "General（共通項目）",
+  "t": "G",
+  "spec": "Name、Priority、Enabled、Assignment、Exclusions",
+  "df": "",
+  "desc": "全ツール共通のGeneralタブです。",
+  "q": "対象エージェントバージョン（0.5.114以上）を満たしているか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-002",
+  "cat": "CU:EDITOR",
+  "sub": "Editor policies",
+  "tool": "Cursor",
+  "name": "Allowed extensions",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "許可する拡張機能です。",
+  "q": "許可拡張の一覧は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-003",
+  "cat": "CU:EDITOR",
+  "sub": "Editor policies",
+  "tool": "Cursor",
+  "name": "Allowed team IDs",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "許可するチームIDです。",
+  "q": "自社チームIDに限定するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-004",
+  "cat": "CU:EDITOR",
+  "sub": "Editor policies",
+  "tool": "Cursor",
+  "name": "Extension marketplace URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "拡張機能マーケットプレイスのURLです。",
+  "q": "社内マーケットに固定するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-005",
+  "cat": "CU:EDITOR",
+  "sub": "Editor policies",
+  "tool": "Cursor",
+  "name": "Disable HTTP/2",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "HTTP/2を無効にします。",
+  "q": "プロキシ互換性のため必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-006",
+  "cat": "CU:EDITOR",
+  "sub": "Editor policies",
+  "tool": "Cursor",
+  "name": "Update mode",
+  "t": "S",
+  "spec": "none／manual／start／default／silentlyApplyOnQuit",
+  "df": "",
+  "desc": "更新の適用方式です。",
+  "q": "更新方式の標準は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-007",
+  "cat": "CU:EDITOR",
+  "sub": "Editor policies",
+  "tool": "Cursor",
+  "name": "Workspace Trust",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ワークスペーストラスト機能です。",
+  "q": "有効にするか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-008",
+  "cat": "CU:AUTORUN",
+  "sub": "Auto-run",
+  "tool": "Cursor",
+  "name": "Terminal allowlist",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "自動実行を許可するターミナルコマンドです。",
+  "q": "自動実行コマンドの標準セットは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-009",
+  "cat": "CU:AUTORUN",
+  "sub": "Auto-run",
+  "tool": "Cursor",
+  "name": "MCP allowlist (server:tool)",
+  "t": "L",
+  "spec": "複数行（`server:tool` 形式）",
+  "df": "空",
+  "desc": "自動実行を許可するMCPのサーバー：ツールです。",
+  "q": "許可するMCPツールは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-010",
+  "cat": "CU:AUTORUN",
+  "sub": "Auto-run",
+  "tool": "Cursor",
+  "name": "Auto-review",
+  "t": "S",
+  "spec": "Lean toward allowing／Lean toward blocking",
+  "df": "",
+  "desc": "自動レビューの傾向です。",
+  "q": "許可寄り／拒否寄りのどちらにするか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-011",
+  "cat": "CU:SANDBOX",
+  "sub": "Sandbox mode",
+  "tool": "Cursor",
+  "name": "Sandbox mode",
+  "t": "S",
+  "spec": "Workspace read/write／Workspace read-only／No sandbox",
+  "df": "",
+  "desc": "サンドボックスのモードです。",
+  "q": "No sandbox を禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-012",
+  "cat": "CU:SANDBOX",
+  "sub": "Paths",
+  "tool": "Cursor",
+  "name": "Paths: Extra read/write",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "追加で読み書き可能にするパスです。",
+  "q": "追加パスは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-013",
+  "cat": "CU:SANDBOX",
+  "sub": "Paths",
+  "tool": "Cursor",
+  "name": "Paths: Extra read-only",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "追加で読み取り専用にするパスです。",
+  "q": "追加パスは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-014",
+  "cat": "CU:SANDBOX",
+  "sub": "Paths",
+  "tool": "Cursor",
+  "name": "Paths: Block temp-dir writes",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "一時ディレクトリへの書込をブロックします。",
+  "q": "ブロックするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-015",
+  "cat": "CU:SANDBOX",
+  "sub": "Paths",
+  "tool": "Cursor",
+  "name": "Paths: Shared build cache",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "共有ビルドキャッシュです。",
+  "q": "利用するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-016",
+  "cat": "CU:SANDBOX",
+  "sub": "Read access / Network",
+  "tool": "Cursor",
+  "name": "Read access",
+  "t": "S",
+  "spec": "System／Workspace",
+  "df": "",
+  "desc": "読み取り範囲です。",
+  "q": "システム全体の読取を許可するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-017",
+  "cat": "CU:SANDBOX",
+  "sub": "Read access / Network",
+  "tool": "Cursor",
+  "name": "Network default",
+  "t": "S",
+  "spec": "Deny／Allow",
+  "df": "",
+  "desc": "ネットワークの既定動作です。",
+  "q": "既定は拒否（Deny）にするか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-018",
+  "cat": "CU:SANDBOX",
+  "sub": "Read access / Network",
+  "tool": "Cursor",
+  "name": "Allowed destinations",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "許可する宛先です。",
+  "q": "許可宛先は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-019",
+  "cat": "CU:SANDBOX",
+  "sub": "Read access / Network",
+  "tool": "Cursor",
+  "name": "Denied destinations",
+  "t": "L",
+  "spec": "複数行",
+  "df": "空",
+  "desc": "拒否する宛先です。",
+  "q": "拒否宛先は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-020",
+  "cat": "CU:CLI",
+  "sub": "CLI",
+  "tool": "Cursor",
+  "name": "Allow & deny lists",
+  "t": "G",
+  "spec": "表示「Managed by Zscaler Endpoint AI Security」",
+  "df": "Zscaler管理",
+  "desc": "CLIの許可・拒否リストです。Zscalerが管理する項目として表示されます。",
+  "q": "Zscaler側のPermission Rules（Setting Profiles）と整合させるか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-021",
+  "cat": "CU:CLI",
+  "sub": "CLI",
+  "tool": "Cursor",
+  "name": "Approval mode",
+  "t": "S",
+  "spec": "Allowlist／Auto-review／Run Everything",
+  "df": "",
+  "desc": "CLIの承認モードです。",
+  "q": "Run Everything を禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-022",
+  "cat": "CU:CLI",
+  "sub": "CLI",
+  "tool": "Cursor",
+  "name": "Sandbox mode override",
+  "t": "S",
+  "spec": "選択",
+  "df": "",
+  "desc": "サンドボックスモードの上書きです。",
+  "q": "上書きを認めるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-023",
+  "cat": "CU:CLI",
+  "sub": "CLI",
+  "tool": "Cursor",
+  "name": "Sandbox network access",
+  "t": "S",
+  "spec": "sandbox.json Only／sandbox.json + Defaults／Allow All",
+  "df": "",
+  "desc": "サンドボックスのネットワークアクセスです。",
+  "q": "Allow All を禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-024",
+  "cat": "CU:CLI",
+  "sub": "CLI",
+  "tool": "Cursor",
+  "name": "Sandbox read access",
+  "t": "S",
+  "spec": "System／Workspace",
+  "df": "",
+  "desc": "サンドボックスの読み取り範囲です。",
+  "q": "範囲は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-025",
+  "cat": "CU:CLI",
+  "sub": "CLI",
+  "tool": "Cursor",
+  "name": "Use HTTP/1.1 for agent",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "エージェント通信にHTTP/1.1を使います。",
+  "q": "プロキシ互換性のため必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-CU-026",
+  "cat": "CU:CLI",
+  "sub": "CLI",
+  "tool": "Cursor",
+  "name": "Attribute commits & PRs",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "コミットとPRにAI利用の帰属を付与します。",
+  "q": "帰属表記を維持するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-001",
+  "cat": "GH:GENERAL",
+  "sub": "General",
+  "tool": "GitHub Copilot",
+  "name": "General（共通項目）",
+  "t": "G",
+  "spec": "Name、Priority、Enabled、Assignment、Exclusions",
+  "df": "",
+  "desc": "全ツール共通のGeneralタブです。",
+  "q": "対象エージェントバージョン（0.5.118以上）を満たしているか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-002",
+  "cat": "GH:PERMISSIONS",
+  "sub": "Permissions",
+  "tool": "GitHub Copilot",
+  "name": "Default permission mode",
+  "t": "S",
+  "spec": "manual／assisted／allow-all",
+  "df": "",
+  "desc": "既定の許可モードです。",
+  "q": "allow-all を禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-003",
+  "cat": "GH:PERMISSIONS",
+  "sub": "Permissions",
+  "tool": "GitHub Copilot",
+  "name": "Disable bypass mode",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "バイパスモードを無効にします。",
+  "q": "バイパスを禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-004",
+  "cat": "GH:PERMISSIONS",
+  "sub": "Permissions",
+  "tool": "GitHub Copilot",
+  "name": "Disable assisted permissions",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "assisted（支援）権限を無効にします。",
+  "q": "無効にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-005",
+  "cat": "GH:PERMISSIONS",
+  "sub": "Permissions",
+  "tool": "GitHub Copilot",
+  "name": "Denied operations",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "拒否する操作です。",
+  "q": "禁止操作は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-006",
+  "cat": "GH:PERMISSIONS",
+  "sub": "Permissions",
+  "tool": "GitHub Copilot",
+  "name": "Approval-required operations",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "承認が必要な操作です。",
+  "q": "承認が必要な操作は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-007",
+  "cat": "GH:PERMISSIONS",
+  "sub": "Permissions",
+  "tool": "GitHub Copilot",
+  "name": "Allowed operations",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "許可する操作です。",
+  "q": "許可操作は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-008",
+  "cat": "GH:SANDBOX",
+  "sub": "Sandbox",
+  "tool": "GitHub Copilot",
+  "name": "Require sandboxing",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "サンドボックス利用を必須にします。",
+  "q": "必須化するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-009",
+  "cat": "GH:SANDBOX",
+  "sub": "Sandbox",
+  "tool": "GitHub Copilot",
+  "name": "Allow sandbox bypass",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "サンドボックスのバイパスを許可します。",
+  "q": "バイパスを禁止するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-010",
+  "cat": "GH:SANDBOX",
+  "sub": "Sandbox",
+  "tool": "GitHub Copilot",
+  "name": "Require working sandbox",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "動作するサンドボックスを必須にします。",
+  "q": "不可環境で止めるか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-011",
+  "cat": "GH:SANDBOX",
+  "sub": "Tools",
+  "tool": "GitHub Copilot",
+  "name": "Tools: Sandbox local MCP",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "ローカルMCPをサンドボックス化します。",
+  "q": "有効にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-012",
+  "cat": "GH:SANDBOX",
+  "sub": "Tools",
+  "tool": "GitHub Copilot",
+  "name": "Tools: Sandbox language servers",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "言語サーバーをサンドボックス化します。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-013",
+  "cat": "GH:SANDBOX",
+  "sub": "Tools",
+  "tool": "GitHub Copilot",
+  "name": "Tools: Allow dev tool access",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "開発ツールへのアクセスを許可します。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-014",
+  "cat": "GH:SANDBOX",
+  "sub": "Credentials",
+  "tool": "GitHub Copilot",
+  "name": "Credentials: Allow Git",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "Gitの認証情報の利用を許可します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-015",
+  "cat": "GH:SANDBOX",
+  "sub": "Credentials",
+  "tool": "GitHub Copilot",
+  "name": "Credentials: Allow GitHub CLI",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "GitHub CLIの認証情報の利用を許可します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-016",
+  "cat": "GH:SANDBOX",
+  "sub": "Credentials",
+  "tool": "GitHub Copilot",
+  "name": "Credentials: Allow macOS Keychain",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "macOSキーチェーンの利用を許可します。",
+  "q": "許可するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-017",
+  "cat": "GH:SANDBOX",
+  "sub": "Filesystem",
+  "tool": "GitHub Copilot",
+  "name": "Filesystem: Include working dir",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "作業ディレクトリを含めます。",
+  "q": "既定のままでよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-018",
+  "cat": "GH:SANDBOX",
+  "sub": "Filesystem",
+  "tool": "GitHub Copilot",
+  "name": "Filesystem: Read/write paths",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "読み書き可能なパスです。",
+  "q": "許可パスは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-019",
+  "cat": "GH:SANDBOX",
+  "sub": "Filesystem",
+  "tool": "GitHub Copilot",
+  "name": "Filesystem: Read-only paths",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "読み取り専用パスです。",
+  "q": "許可パスは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-020",
+  "cat": "GH:SANDBOX",
+  "sub": "Filesystem",
+  "tool": "GitHub Copilot",
+  "name": "Filesystem: Block user-granted paths",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "ユーザーが付与したパスをブロックします。",
+  "q": "ユーザーによるパス追加を禁止するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-021",
+  "cat": "GH:SANDBOX",
+  "sub": "Filesystem",
+  "tool": "GitHub Copilot",
+  "name": "Filesystem: Denied paths",
+  "t": "L",
+  "spec": "複数行（パス）",
+  "df": "空",
+  "desc": "拒否するパスです。",
+  "q": "禁止パスは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-022",
+  "cat": "GH:SANDBOX",
+  "sub": "Network",
+  "tool": "GitHub Copilot",
+  "name": "Network: Allow outbound & local network",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "外向き・ローカルネットワークを許可します。",
+  "q": "外向き通信を許可リスト化するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-023",
+  "cat": "GH:SANDBOX",
+  "sub": "Network",
+  "tool": "GitHub Copilot",
+  "name": "Network: Upstream proxy URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "上流プロキシのURLです。",
+  "q": "社内プロキシは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-024",
+  "cat": "GH:SANDBOX",
+  "sub": "Network",
+  "tool": "GitHub Copilot",
+  "name": "Network: Allowed hosts",
+  "t": "L",
+  "spec": "複数行（ホスト）",
+  "df": "空",
+  "desc": "許可するホストです。",
+  "q": "許可ホストは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-025",
+  "cat": "GH:SANDBOX",
+  "sub": "Network",
+  "tool": "GitHub Copilot",
+  "name": "Network: Blocked hosts",
+  "t": "L",
+  "spec": "複数行（ホスト）",
+  "df": "空",
+  "desc": "ブロックするホストです。",
+  "q": "禁止ホストは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-026",
+  "cat": "GH:SANDBOX",
+  "sub": "Network",
+  "tool": "GitHub Copilot",
+  "name": "Windows access recording",
+  "t": "S",
+  "spec": "Not set／deny",
+  "df": "Not set",
+  "desc": "Windowsでのアクセス記録の扱いです。",
+  "q": "設定が必要か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-027",
+  "cat": "GH:MCP",
+  "sub": "MCP servers",
+  "tool": "GitHub Copilot",
+  "name": "Allowed MCP servers",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "許可するMCPサーバーです。",
+  "q": "承認済みMCPの一覧は？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-028",
+  "cat": "GH:MCP",
+  "sub": "MCP servers",
+  "tool": "GitHub Copilot",
+  "name": "Allow only built-in MCP servers",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "組み込みMCPサーバーのみを許可します。",
+  "q": "組み込みのみにするか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-029",
+  "cat": "GH:MCP",
+  "sub": "MCP servers",
+  "tool": "GitHub Copilot",
+  "name": "Denied MCP servers",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "拒否するMCPサーバーです。",
+  "q": "禁止MCPは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-030",
+  "cat": "GH:PLUGINS",
+  "sub": "Plugins & marketplaces",
+  "tool": "GitHub Copilot",
+  "name": "Enabled plugins",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "有効にするプラグインです。",
+  "q": "標準プラグインは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-031",
+  "cat": "GH:PLUGINS",
+  "sub": "Plugins & marketplaces",
+  "tool": "GitHub Copilot",
+  "name": "Registered marketplaces",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "登録するマーケットプレイスです。",
+  "q": "登録するものは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-032",
+  "cat": "GH:PLUGINS",
+  "sub": "Plugins & marketplaces",
+  "tool": "GitHub Copilot",
+  "name": "Allowed marketplaces",
+  "t": "L",
+  "spec": "リスト",
+  "df": "空",
+  "desc": "許可するマーケットプレイスです。",
+  "q": "許可するものは？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-033",
+  "cat": "GH:PLUGINS",
+  "sub": "Plugins & marketplaces",
+  "tool": "GitHub Copilot",
+  "name": "Block all marketplaces",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "すべてのマーケットプレイスをブロックします。",
+  "q": "全面ブロックするか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-034",
+  "cat": "GH:TELEMETRY",
+  "sub": "Export",
+  "tool": "GitHub Copilot",
+  "name": "Export telemetry",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "テレメトリをエクスポートします。",
+  "q": "社内収集基盤へ出力するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-035",
+  "cat": "GH:TELEMETRY",
+  "sub": "Export",
+  "tool": "GitHub Copilot",
+  "name": "Collector URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "コレクターのURLです。",
+  "q": "送信先は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-036",
+  "cat": "GH:TELEMETRY",
+  "sub": "Export",
+  "tool": "GitHub Copilot",
+  "name": "Transport protocol",
+  "t": "S",
+  "spec": "http/json／http/protobuf",
+  "df": "",
+  "desc": "転送プロトコルです。",
+  "q": "どちらにするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-037",
+  "cat": "GH:TELEMETRY",
+  "sub": "Export",
+  "tool": "GitHub Copilot",
+  "name": "Service name",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "サービス名です。",
+  "q": "命名は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-038",
+  "cat": "GH:TELEMETRY",
+  "sub": "Export",
+  "tool": "GitHub Copilot",
+  "name": "Resource attributes",
+  "t": "L",
+  "spec": "KEY=VALUE",
+  "df": "",
+  "desc": "リソース属性です。",
+  "q": "付与する属性は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-039",
+  "cat": "GH:TELEMETRY",
+  "sub": "Export",
+  "tool": "GitHub Copilot",
+  "name": "Collector headers",
+  "t": "L",
+  "spec": "ヘッダー",
+  "df": "",
+  "desc": "コレクター向けヘッダーです。",
+  "q": "認証ヘッダーは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-040",
+  "cat": "GH:TELEMETRY",
+  "sub": "Export",
+  "tool": "GitHub Copilot",
+  "name": "Collector header provider: Executable",
+  "t": "N",
+  "spec": "テキスト（パス）",
+  "df": "",
+  "desc": "ヘッダーを生成する実行ファイルです。",
+  "q": "動的ヘッダーを使うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-041",
+  "cat": "GH:TELEMETRY",
+  "sub": "Export",
+  "tool": "GitHub Copilot",
+  "name": "Collector header provider: Arguments",
+  "t": "L",
+  "spec": "引数",
+  "df": "",
+  "desc": "実行ファイルの引数です。",
+  "q": "引数は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-042",
+  "cat": "GH:TELEMETRY",
+  "sub": "Export",
+  "tool": "GitHub Copilot",
+  "name": "Collector header provider: Refresh interval",
+  "t": "N",
+  "spec": "数値",
+  "df": "",
+  "desc": "ヘッダー更新間隔です。",
+  "q": "間隔は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-043",
+  "cat": "GH:TELEMETRY",
+  "sub": "Capture",
+  "tool": "GitHub Copilot",
+  "name": "Capture content",
+  "t": "T",
+  "spec": "トグル",
+  "df": "",
+  "desc": "コンテンツのキャプチャです。",
+  "q": "内容まで収集するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-044",
+  "cat": "GH:TELEMETRY",
+  "sub": "Capture",
+  "tool": "GitHub Copilot",
+  "name": "Lock content capture",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "コンテンツキャプチャ設定をロックします。",
+  "q": "ユーザー変更を禁止するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-045",
+  "cat": "GH:TELEMETRY",
+  "sub": "Capture",
+  "tool": "GitHub Copilot",
+  "name": "Capture: Identity",
+  "t": "S",
+  "spec": "Capture／Exclude",
+  "df": "",
+  "desc": "ID情報の取得可否です。",
+  "q": "取得するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-046",
+  "cat": "GH:TELEMETRY",
+  "sub": "Capture",
+  "tool": "GitHub Copilot",
+  "name": "Capture: Prompts",
+  "t": "S",
+  "spec": "Capture／Exclude",
+  "df": "",
+  "desc": "プロンプトの取得可否です。",
+  "q": "取得するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-047",
+  "cat": "GH:TELEMETRY",
+  "sub": "Capture",
+  "tool": "GitHub Copilot",
+  "name": "Capture: Responses",
+  "t": "S",
+  "spec": "Capture／Exclude",
+  "df": "",
+  "desc": "応答の取得可否です。",
+  "q": "取得するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-048",
+  "cat": "GH:TELEMETRY",
+  "sub": "Capture",
+  "tool": "GitHub Copilot",
+  "name": "Capture: Tool arguments",
+  "t": "S",
+  "spec": "Capture／Exclude",
+  "df": "",
+  "desc": "ツール引数の取得可否です。",
+  "q": "取得するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-049",
+  "cat": "GH:TELEMETRY",
+  "sub": "Capture",
+  "tool": "GitHub Copilot",
+  "name": "Capture: Tool output",
+  "t": "S",
+  "spec": "Capture／Exclude",
+  "df": "",
+  "desc": "ツール出力の取得可否です。",
+  "q": "取得するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-050",
+  "cat": "GH:TELEMETRY",
+  "sub": "Capture",
+  "tool": "GitHub Copilot",
+  "name": "Capture: Policy details",
+  "t": "S",
+  "spec": "Capture／Exclude",
+  "df": "",
+  "desc": "ポリシー詳細の取得可否です。",
+  "q": "取得するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-051",
+  "cat": "GH:REMOTE",
+  "sub": "Remote control",
+  "tool": "GitHub Copilot",
+  "name": "Remote control mode",
+  "t": "S",
+  "spec": "disabled／requireSSO／enabled",
+  "df": "",
+  "desc": "リモートコントロールの許可方式です。",
+  "q": "無効（disabled）にするか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-052",
+  "cat": "GH:REMOTE",
+  "sub": "Remote control",
+  "tool": "GitHub Copilot",
+  "name": "GitHub organizations",
+  "t": "L",
+  "spec": "組織のリスト",
+  "df": "空",
+  "desc": "許可するGitHub組織です。",
+  "q": "自社組織に限定するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-053",
+  "cat": "GH:CLIENT",
+  "sub": "Client settings",
+  "tool": "GitHub Copilot",
+  "name": "Default model",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "",
+  "desc": "既定のモデルです。",
+  "q": "標準モデルは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-054",
+  "cat": "GH:CLIENT",
+  "sub": "Client settings",
+  "tool": "GitHub Copilot",
+  "name": "Computer use & Browser use",
+  "t": "T",
+  "spec": "トグル",
+  "df": "On",
+  "desc": "Computer use と Browser use を有効にします。",
+  "q": "画面操作系機能を許可するか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-055",
+  "cat": "GH:CLIENT",
+  "sub": "Client settings",
+  "tool": "GitHub Copilot",
+  "name": "Require fresh server settings",
+  "t": "T",
+  "spec": "トグル",
+  "df": "Off",
+  "desc": "最新のサーバー設定を必須にします。",
+  "q": "取得できない場合は使わせないか？",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-056",
+  "cat": "GH:CLIENT",
+  "sub": "Client settings",
+  "tool": "GitHub Copilot",
+  "name": "Fusion effort",
+  "t": "S",
+  "spec": "standard／high／max／unmanaged",
+  "df": "",
+  "desc": "Fusionの労力レベルです。",
+  "q": "設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-057",
+  "cat": "GH:CLIENT",
+  "sub": "Client settings",
+  "tool": "GitHub Copilot",
+  "name": "Auto routing tier",
+  "t": "S",
+  "spec": "efficiency／balance／intelligence／unmanaged",
+  "df": "",
+  "desc": "自動ルーティングのティアです。",
+  "q": "設定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "MC-GH-058",
+  "cat": "GH:CLIENT",
+  "sub": "Client settings",
+  "tool": "GitHub Copilot",
+  "name": "Organization support URL",
+  "t": "N",
+  "spec": "テキスト（URL）",
+  "df": "",
+  "desc": "組織のサポートURLです。",
+  "q": "問い合わせ先は？ ¦",
+  "flag": ""
+ }
+];
+var CATS = CFG.cats;
+var TOOLS = CFG.tools || null;
+var TYPES = CFG.types;
+var DEC = {yes:CFG.yes, no:CFG.no, tbd:"要検討"};
+var LS_KEY = CFG.lsKey;
+var state = {decisions:{}, values:{}, notes:{}, meta:{customer:"",date:"",attendees:""}, collapsed:{}, updatedAt:null};
+var F = {tool:"all", cat:"all", q:"", type:"all", dec:"all", core:false, top:false};
+var rowEls = {}, grpEls = [], catEls = {};
+var catByKey = {}; CATS.forEach(function(c){catByKey[c.key]=c;});
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show");},2200);}
+function load(){
+  try{
+    var s=JSON.parse(localStorage.getItem(LS_KEY)||"null");
+    if(s&&typeof s==="object"){
+      state.decisions=s.decisions||{};
+      state.values=s.values||{};
+      state.notes=s.notes||{};
+      state.meta=Object.assign(state.meta,s.meta||{});
+      state.collapsed=s.collapsed||{};
+      state.updatedAt=s.updatedAt||null;
+    }
+  }catch(e){}
+}
+var saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    state.updatedAt=new Date().toISOString();
+    try{localStorage.setItem(LS_KEY,JSON.stringify(state));$("savedAt").textContent="自動保存済み："+fmtTime(new Date());}
+    catch(e){$("savedAt").textContent="自動保存に失敗しました（JSONエクスポートで保存してください）";}
+  },250);
+}
+function fmtTime(d){function p(n){return (n<10?"0":"")+n;}return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());}
+function codeify(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");}
+function flagBadge(it){
+  if(!it.flag) return "";
+  var top = it.flag!=="重要";
+  return '<span class="b core'+(top?' top':'')+'">★ '+esc(it.flag)+'</span>';
+}
+function toolName(it){return it.tool||"";}
+function build(){
+  var html="";
+  CATS.forEach(function(c){
+    var items=ITEMS.filter(function(i){return i.cat===c.key;});
+    if(!items.length) return;
+    var subs=[];items.forEach(function(i){var s=i.sub||c.label;if(subs.indexOf(s)<0)subs.push(s);});
+    html+='<section class="cat" data-cat="'+esc(c.key)+'" data-tool="'+esc(c.tool||"")+'"><div class="cathead"><h2>'+(c.tool?esc(c.tool)+' ／ ':'')+esc(c.label)+'</h2><span class="jp">'+esc(c.jp||"")+'・全'+items.length+'項目</span><span class="stat" data-catstat="'+esc(c.key)+'"></span></div>';
+    if(c.note) html+='<div class="catnote">'+c.note+'</div>';
+    subs.forEach(function(s){
+      var gi=items.filter(function(i){return (i.sub||c.label)===s;});
+      var gkey=c.key+"::"+s;
+      html+='<div class="grp" data-gkey="'+esc(gkey)+'"><div class="grphead"><span class="chev">▼</span><h3>'+esc(s)+'</h3><span class="gc" data-gcount="'+esc(gkey)+'"></span>'+
+        '<span class="gbulk"><span class="t">表示中を一括：</span><button class="sbtn yes" data-gbulk="yes">'+esc(CFG.yesS)+'</button><button class="sbtn no" data-gbulk="no">'+esc(CFG.noS)+'</button><button class="sbtn tbd" data-gbulk="tbd">要検討</button><button class="sbtn" data-gbulk="">クリア</button></span></div>';
+      html+='<div class="grpbody"><table><colgroup><col class="c-id"><col class="c-name"><col class="c-spec"><col class="c-desc"><col class="c-q"><col class="c-dec"><col class="c-note"></colgroup><thead><tr><th>ID</th><th>項目名（UI表記）</th><th>入力形式・既定値・選択肢</th><th>動作の説明</th><th>顧客確認用ポイント（何を決めるか）</th><th>判定</th><th>決定値・コメント</th></tr></thead><tbody>';
+      gi.forEach(function(it){
+        html+='<tr class="item" data-id="'+it.id+'"><td><div class="iid">'+it.id+'</div></td>'+
+          '<td><div class="nm">'+esc(it.name)+'</div><div class="badges">'+(it.tool?'<span class="b tool">'+esc(it.tool)+'</span>':'')+'<span class="b ty">'+esc(TYPES[it.t]||it.t)+'</span>'+flagBadge(it)+'</div></td>'+
+          '<td><div class="spec">'+codeify(it.spec)+(it.df?'<span class="df">既定：'+codeify(it.df)+'</span>':'')+'</div></td>'+
+          '<td><div class="desc">'+codeify(it.desc)+'</div></td>'+
+          '<td><div class="q">'+codeify(it.q)+'</div></td>'+
+          '<td><div class="dec"><button class="yes" data-d="yes">'+esc(CFG.yesS)+'</button><button class="no" data-d="no">'+esc(CFG.noS)+'</button><button class="tbd" data-d="tbd">要検討</button><button data-d="">未定</button></div><span class="decprint"></span></td>'+
+          '<td><input class="val" type="text" placeholder="決定値（設定する値・リスト等）" data-val="'+it.id+'"><div class="valprint"></div><textarea class="note" placeholder="例外条件・顧客コメント" data-note="'+it.id+'"></textarea><div class="noteprint"></div></td></tr>';
+      });
+      html+='</tbody></table></div></div>';
+    });
+    html+='</section>';
+  });
+  $("content").innerHTML=html;
+  ITEMS.forEach(function(it){
+    var tr=document.querySelector('tr.item[data-id="'+it.id+'"]');
+    it._search=(it.id+" "+it.name+" "+(it.tool||"")+" "+(it.sub||"")+" "+catByKey[it.cat].label+" "+it.spec+" "+(it.df||"")+" "+it.desc+" "+it.q+" "+(it.flag?"【"+it.flag+"】":"")).toLowerCase();
+    rowEls[it.id]={tr:tr,nm:tr.querySelector(".nm"),ta:tr.querySelector("textarea"),vi:tr.querySelector("input.val"),np:tr.querySelector(".noteprint"),vp:tr.querySelector(".valprint"),dp:tr.querySelector(".decprint"),btns:tr.querySelectorAll(".dec button"),item:it};
+  });
+  document.querySelectorAll(".grp").forEach(function(g){grpEls.push(g); if(state.collapsed[g.dataset.gkey]) g.classList.add("collapsed");});
+  document.querySelectorAll("section.cat").forEach(function(s){catEls[s.dataset.cat]=s;});
+}
+function buildTypeSeg(){
+  var h='<button data-v="all" class="on">すべて</button>';
+  Object.keys(TYPES).forEach(function(k){h+='<button data-v="'+k+'">'+esc(TYPES[k])+'</button>';});
+  $("segType").innerHTML=h;
+}
+function buildToolTabs(){
+  if(!TOOLS) return;
+  var el=$("toolTabs"); el.style.display="flex";
+  var h='<button class="tooltab on" data-tool="all">すべて<span class="tn" data-tn="all"></span><span class="tbar"><b data-tbar="all"></b></span></button>';
+  TOOLS.forEach(function(t){h+='<button class="tooltab" data-tool="'+esc(t.key)+'">'+esc(t.key)+'<span class="tn" data-tn="'+esc(t.key)+'"></span><span class="tbar"><b data-tbar="'+esc(t.key)+'"></b></span></button>';});
+  el.innerHTML=h;
+}
+function catsForTool(){return CATS.filter(function(c){return F.tool==="all"||!c.tool||c.tool===F.tool;});}
+function buildPills(){
+  if(TOOLS&&F.tool==="all"){ $("pills").innerHTML='<button class="pill on" data-cat="all">すべて <span class="n" data-pill="all"></span></button><span style="font-size:12px;color:var(--ink3);align-self:center">↑ ツールタブを選ぶと、そのツールのタブ（カテゴリ）で絞り込めます</span>'; return; }
+  var h='<button class="pill'+(F.cat==="all"?' on':'')+'" data-cat="all">すべて <span class="n" data-pill="all"></span></button>';
+  catsForTool().forEach(function(c){
+    var lbl=(TOOLS&&F.tool==="all"&&c.tool?c.short+"・":"")+c.label;
+    h+='<button class="pill'+(F.cat===c.key?' on':'')+'" data-cat="'+esc(c.key)+'">'+esc(lbl)+' <span class="n" data-pill="'+esc(c.key)+'"></span><span class="mini"><b data-pillbar="'+esc(c.key)+'"></b></span></button>';
+  });
+  $("pills").innerHTML=h;
+}
+function paintRow(id){
+  var r=rowEls[id], d=state.decisions[id]||"";
+  r.tr.classList.remove("d-yes","d-no","d-tbd"); if(d) r.tr.classList.add("d-"+d);
+  r.btns.forEach(function(b){b.classList.toggle("on",(b.dataset.d||"")===d);});
+  r.dp.textContent=d?DEC[d]:"未定";
+  var n=state.notes[id]||""; if(r.ta.value!==n) r.ta.value=n; r.np.textContent=n;
+  var v=state.values[id]||""; if(r.vi.value!==v) r.vi.value=v; r.vp.textContent=v?"決定値："+v:"";
+}
+function matches(it){
+  if(TOOLS&&F.tool!=="all"&&it.tool!==F.tool) return false;
+  if(F.cat!=="all"&&it.cat!==F.cat) return false;
+  if(F.type!=="all"&&it.t!==F.type) return false;
+  if(F.core&&!it.flag) return false;
+  if(F.top&&it.flag!=="最重要"&&it.flag!=="最終ゴール直結") return false;
+  var d=state.decisions[it.id]||"";
+  if(F.dec!=="all"){ if(F.dec==="none"){ if(d) return false; } else if(d!==F.dec) return false; }
+  if(F.q){
+    var hay=it._search+" "+(state.notes[it.id]||"").toLowerCase()+" "+(state.values[it.id]||"").toLowerCase();
+    var terms=F.q.toLowerCase().split(/\s+/).filter(Boolean);
+    for(var i=0;i<terms.length;i++) if(hay.indexOf(terms[i])<0) return false;
+  }
+  return true;
+}
+function highlight(r){
+  var name=r.item.name;
+  if(!F.q){r.nm.innerHTML=esc(name);return;}
+  var terms=F.q.split(/\s+/).filter(Boolean).map(function(t){return t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");});
+  var h=esc(name);
+  if(terms.length){try{var re=new RegExp("("+terms.join("|")+")","gi");h=h.replace(re,"<mark>$1</mark>");}catch(e){}}
+  r.nm.innerHTML=h;
+}
+function applyFilter(){
+  var vis=0;
+  ITEMS.forEach(function(it){var r=rowEls[it.id];var m=matches(it);r.tr.style.display=m?"":"none";if(m){vis++;highlight(r);}});
+  grpEls.forEach(function(g){
+    var n=0,t=0,dn=0;
+    g.querySelectorAll("tr.item").forEach(function(tr){t++;if(tr.style.display!=="none")n++;if(state.decisions[tr.dataset.id])dn++;});
+    g.style.display=n?"":"none";
+    g.querySelector("[data-gcount]").textContent=(n===t?t+"件":"表示 "+n+" / "+t+"件")+"・決定済 "+dn+"/"+t;
+  });
+  Object.keys(catEls).forEach(function(k){var s=catEls[k];var any=false;s.querySelectorAll(".grp").forEach(function(g){if(g.style.display!=="none")any=true;});s.style.display=any?"":"none";});
+  $("visN").textContent=vis; $("empty").style.display=vis?"none":"block";
+}
+function counts(list){var c={total:list.length,yes:0,no:0,tbd:0,none:0};list.forEach(function(it){var d=state.decisions[it.id];if(d)c[d]++;else c.none++;});return c;}
+function updateSummary(){
+  var c=counts(ITEMS),T=c.total;
+  function pct(n){return T?Math.round(n*1000/T)/10:0;}
+  $("cTotal").textContent=T; $("pTotal").textContent=CFG.totalNote;
+  $("cYes").textContent=c.yes; $("pYes").textContent=pct(c.yes)+"%";
+  $("cNo").textContent=c.no; $("pNo").textContent=pct(c.no)+"%";
+  $("cTbd").textContent=c.tbd; $("pTbd").textContent=pct(c.tbd)+"%";
+  $("cUnd").textContent=c.none; $("pUnd").textContent=pct(c.none)+"%";
+  $("bYes").style.width=pct(c.yes)+"%";
+  $("bNo").style.width=pct(c.no)+"%";
+  $("bTbd").style.width=pct(c.tbd)+"%";
+  var done=T-c.none; $("progTxt").textContent=done+" / "+T+" 件 決定済（"+pct(done)+"%）";
+  var core=ITEMS.filter(function(i){return i.flag;}), cc=counts(core);
+  $("coreTxt").textContent="★ Claude Code統制コア："+(cc.total-cc.none)+" / "+cc.total+" 件 決定済（"+CFG.yesS+" "+cc.yes+"・"+CFG.noS+" "+cc.no+"・要検討 "+cc.tbd+"）";
+  $("coreN").textContent="("+core.length+")";
+  var tp=ITEMS.filter(function(i){return i.flag==="最重要"||i.flag==="最終ゴール直結";}); $("topN").textContent="("+tp.length+")";
+  var pa=document.querySelector('[data-pill="all"]');
+  if(pa){ var base=ITEMS.filter(function(i){return !TOOLS||F.tool==="all"||i.tool===F.tool;}); var ba=counts(base); pa.textContent=(ba.total-ba.none)+"/"+ba.total; }
+  CATS.forEach(function(cat){
+    var ci=counts(ITEMS.filter(function(i){return i.cat===cat.key;}));
+    var dn=ci.total-ci.none;
+    var pe=document.querySelector('[data-pill="'+cat.key+'"]'); if(pe) pe.textContent=dn+"/"+ci.total;
+    var pb=document.querySelector('[data-pillbar="'+cat.key+'"]'); if(pb) pb.style.width=(ci.total?dn*100/ci.total:0)+"%";
+    var cs=document.querySelector('[data-catstat="'+cat.key+'"]'); if(cs) cs.textContent="決定済 "+dn+"/"+ci.total+"　（"+CFG.yesS+" "+ci.yes+"・"+CFG.noS+" "+ci.no+"・要検討 "+ci.tbd+"）";
+  });
+  if(TOOLS){
+    var ta=document.querySelector('[data-tn="all"]');
+    if(ta){ta.textContent=(T-c.none)+"/"+T+" 決定";document.querySelector('[data-tbar="all"]').style.width=(T?(T-c.none)*100/T:0)+"%";}
+    TOOLS.forEach(function(t){
+      var ti=counts(ITEMS.filter(function(i){return i.tool===t.key;}));
+      var te=document.querySelector('[data-tn="'+t.key+'"]'); if(te) te.textContent=(ti.total-ti.none)+"/"+ti.total+" 決定";
+      var tb=document.querySelector('[data-tbar="'+t.key+'"]'); if(tb) tb.style.width=(ti.total?(ti.total-ti.none)*100/ti.total:0)+"%";
+    });
+  }
+  document.querySelectorAll(".card").forEach(function(cd){cd.classList.toggle("active",cd.dataset.dec===F.dec&&F.dec!=="all");});
+  var m=state.meta;
+  $("printMeta").textContent=[m.customer?"顧客："+m.customer:"",m.date?"日付："+m.date:"",m.attendees?"参加者："+m.attendees:"","出力："+fmtTime(new Date()),"決定済 "+done+"/"+T].filter(Boolean).join("　｜　");
+}
+function setDecision(id,d){ if(d) state.decisions[id]=d; else delete state.decisions[id]; paintRow(id); }
+function refresh(){updateSummary();applyFilter();save();}
+function visibleIds(){return ITEMS.filter(matches).map(function(it){return it.id;});}
+function bulk(ids,d){
+  if(!ids.length){toast("対象の項目がありません");return;}
+  var label=d?DEC[d]:"未定（判定クリア）";
+  ids.forEach(function(id){setDecision(id,d);}); refresh(); toast(ids.length+" 件を「"+label+"」に設定しました");
+}
+function stamp(){var d=new Date();function p(n){return (n<10?"0":"")+n;}return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes());}
+function download(name,content,type){var blob=new Blob([content],{type:type});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function csvCell(v){v=String(v==null?"":v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function specText(it){return it.spec+(it.df?"（既定："+it.df+"）":"");}
+function toCSV(){
+  var head=["ID","ツール","カテゴリ／タブ","サブカテゴリ","項目名（UI表記）","入力形式","入力形式・既定値・選択肢","注目フラグ","動作の説明","顧客確認用ポイント","判定","決定値","顧客コメント・例外条件"];
+  var lines=[head.map(csvCell).join(",")];
+  ITEMS.forEach(function(it){
+    var d=state.decisions[it.id];
+    lines.push([it.id,it.tool||"",catByKey[it.cat].label,it.sub||"",it.name,TYPES[it.t]||it.t,specText(it),it.flag?"【"+it.flag+"】":"",it.desc,it.q,d?DEC[d]:"未定",state.values[it.id]||"",state.notes[it.id]||""].map(csvCell).join(","));
+  });
+  return "\uFEFF"+lines.join("\r\n");
+}
+function mdCell(s){return String(s==null?"":s).replace(/\|/g,"\\|").replace(/\r?\n/g,"<br>");}
+function toMarkdown(){
+  var m=state.meta,c=counts(ITEMS),T=c.total,done=T-c.none,L=[];
+  function pct(n){return T?(Math.round(n*1000/T)/10)+"%":"0%";}
+  L.push("# Zscaler Endpoint AI Security｜"+CFG.title+" 判定結果（議事録）","");
+  L.push("- 顧客 / 案件："+(m.customer||"（未入力）"));
+  L.push("- 日付："+(m.date||"（未入力）"));
+  L.push("- 参加者："+(m.attendees||"（未入力）"));
+  L.push("- 出典：テナント「Terutoshi Ono - Demo」"+CFG.title+"（"+CFG.totalNote+"・"+T+"項目）");
+  L.push("- 出力日時："+fmtTime(new Date()),"");
+  L.push("## 1. 全体サマリ","","| 区分 | 件数 | 割合 |","| :--- | ---: | ---: |");
+  L.push("| "+CFG.yes+" | "+c.yes+" | "+pct(c.yes)+" |","| "+CFG.no+" | "+c.no+" | "+pct(c.no)+" |","| 要検討 | "+c.tbd+" | "+pct(c.tbd)+" |","| 未定 | "+c.none+" | "+pct(c.none)+" |","| **合計（決定済 "+done+"）** | **"+T+"** | "+pct(done)+" 決定 |","");
+  var core=ITEMS.filter(function(i){return i.flag;}),cc=counts(core);
+  L.push("**★ Claude Code統制コア（注目項目 "+cc.total+"件）**："+CFG.yesS+" "+cc.yes+" / "+CFG.noS+" "+cc.no+" / 要検討 "+cc.tbd+" / 未定 "+cc.none,"");
+  var sec=2;
+  if(TOOLS){
+    L.push("## "+(sec++)+". ツール別集計","","| ツール | 項目数 | "+CFG.yesS+" | "+CFG.noS+" | 要検討 | 未定 |","| :--- | ---: | ---: | ---: | ---: | ---: |");
+    TOOLS.forEach(function(t){var ti=counts(ITEMS.filter(function(i){return i.tool===t.key;}));L.push("| "+t.key+" | "+ti.total+" | "+ti.yes+" | "+ti.no+" | "+ti.tbd+" | "+ti.none+" |");});
+    L.push("");
+  }
+  L.push("## "+(sec++)+". カテゴリ／タブ別集計","","| "+(TOOLS?"ツール | ":"")+"カテゴリ／タブ | 項目数 | "+CFG.yesS+" | "+CFG.noS+" | 要検討 | 未定 |","| :--- | "+(TOOLS?":--- | ":"")+"---: | ---: | ---: | ---: | ---: |");
+  CATS.forEach(function(cat){var ci=counts(ITEMS.filter(function(i){return i.cat===cat.key;}));if(!ci.total)return;L.push("| "+(TOOLS?(cat.tool||"共通")+" | ":"")+cat.label+" | "+ci.total+" | "+ci.yes+" | "+ci.no+" | "+ci.tbd+" | "+ci.none+" |");});
+  L.push("");
+  [["yes",CFG.yes+"（決定事項）"],["tbd","要検討 — 持ち帰り・追加確認事項"],["no",CFG.no]].forEach(function(p){
+    var list=ITEMS.filter(function(i){return state.decisions[i.id]===p[0];});
+    L.push("## "+(sec++)+". "+p[1]+"（"+list.length+"件）","");
+    if(!list.length){L.push("_該当なし_","");return;}
+    L.push("| ID | "+(TOOLS?"ツール | ":"")+"カテゴリ／タブ | 項目名 | 注目 | 決定値 | 確認ポイント | メモ・例外条件 |","| :--- | "+(TOOLS?":--- | ":"")+":--- | :--- | :--- | :--- | :--- | :--- |");
+    list.forEach(function(it){L.push("| "+[it.id].concat(TOOLS?[it.tool||"共通"]:[]).concat([catByKey[it.cat].label,it.name,it.flag?"★"+it.flag:"",state.values[it.id]||"",it.q,state.notes[it.id]||""]).map(mdCell).join(" | ")+" |");});
+    L.push("");
+  });
+  var und=ITEMS.filter(function(i){return !state.decisions[i.id];});
+  L.push("## "+(sec++)+". 未定（"+und.length+"件）","");
+  if(und.length){CATS.forEach(function(cat){var u=und.filter(function(i){return i.cat===cat.key;});if(u.length)L.push("- **"+(cat.tool?cat.tool+" / ":"")+cat.label+"**（"+u.length+"件）："+u.map(function(i){return i.id+" "+i.name;}).join("、"));});}else L.push("_なし（全項目決定済）_");
+  L.push("");
+  return L.join("\n");
+}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(t).then(function(){return true;},function(){return fallbackCopy(t);});}
+  return Promise.resolve(fallbackCopy(t));
+}
+function fallbackCopy(t){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();return ok;}
+function importJSON(obj){
+  if(!obj||typeof obj!=="object"||(!obj.decisions&&!obj.notes&&!obj.values)) throw new Error("形式が不正です");
+  var valid={};ITEMS.forEach(function(i){valid[i.id]=1;});var n=0;
+  state.decisions={};state.notes={};state.values={};
+  Object.keys(obj.decisions||{}).forEach(function(k){if(valid[k]&&DEC[obj.decisions[k]]){state.decisions[k]=obj.decisions[k];n++;}});
+  Object.keys(obj.notes||{}).forEach(function(k){if(valid[k]&&obj.notes[k])state.notes[k]=String(obj.notes[k]);});
+  Object.keys(obj.values||{}).forEach(function(k){if(valid[k]&&obj.values[k])state.values[k]=String(obj.values[k]);});
+  if(obj.meta) state.meta=Object.assign({customer:"",date:"",attendees:""},obj.meta);
+  return n;
+}
+function bind(){
+  $("content").addEventListener("click",function(e){
+    var b=e.target.closest(".dec button");
+    if(b){var id=b.closest("tr").dataset.id;var d=b.dataset.d||"";setDecision(id,state.decisions[id]===d?"":d);refresh();return;}
+    var gb=e.target.closest("[data-gbulk]");
+    if(gb){e.stopPropagation();var g=gb.closest(".grp");var ids=[];g.querySelectorAll("tr.item").forEach(function(tr){if(tr.style.display!=="none")ids.push(tr.dataset.id);});bulk(ids,gb.dataset.gbulk);return;}
+    var h=e.target.closest(".grphead");
+    if(h&&!e.target.closest(".gbulk")){var gg=h.parentNode;gg.classList.toggle("collapsed");if(gg.classList.contains("collapsed"))state.collapsed[gg.dataset.gkey]=1;else delete state.collapsed[gg.dataset.gkey];save();}
+  });
+  $("content").addEventListener("input",function(e){
+    if(e.target.matches("textarea.note")){var id=e.target.dataset.note;var v=e.target.value;if(v)state.notes[id]=v;else delete state.notes[id];rowEls[id].np.textContent=v;save();}
+    else if(e.target.matches("input.val")){var id2=e.target.dataset.val;var v2=e.target.value;if(v2)state.values[id2]=v2;else delete state.values[id2];rowEls[id2].vp.textContent=v2?"決定値："+v2:"";save();}
+  });
+  $("pills").addEventListener("click",function(e){var p=e.target.closest(".pill");if(!p)return;F.cat=p.dataset.cat;document.querySelectorAll(".pill").forEach(function(x){x.classList.toggle("on",x===p);});applyFilter();});
+  if(TOOLS){
+    $("toolTabs").addEventListener("click",function(e){
+      var b=e.target.closest(".tooltab");if(!b)return;
+      F.tool=b.dataset.tool;F.cat="all";
+      document.querySelectorAll(".tooltab").forEach(function(x){x.classList.toggle("on",x===b);});
+      buildPills();updateSummary();applyFilter();
+    });
+  }
+  var qt;$("q").addEventListener("input",function(e){clearTimeout(qt);qt=setTimeout(function(){F.q=e.target.value.trim();applyFilter();},120);});
+  function seg(id,key){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;F[key]=b.dataset.v;$(id).querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});updateSummary();applyFilter();});}
+  seg("segType","type");seg("segDec","dec");
+  document.querySelectorAll(".card").forEach(function(cd){cd.addEventListener("click",function(){var v=cd.dataset.dec;F.dec=(F.dec===v?"all":v);$("segDec").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x.dataset.v===F.dec);});updateSummary();applyFilter();});});
+  $("tTop").addEventListener("click",function(){F.top=!F.top;this.classList.toggle("on",F.top);applyFilter();});
+  $("tCore").addEventListener("click",function(){F.core=!F.core;this.classList.toggle("on",F.core);applyFilter();});
+  document.querySelectorAll("[data-bulk]").forEach(function(b){b.addEventListener("click",function(){bulk(visibleIds(),b.dataset.bulk);});});
+  $("bExpand").addEventListener("click",function(){grpEls.forEach(function(g){g.classList.remove("collapsed");});state.collapsed={};save();});
+  $("bCollapse").addEventListener("click",function(){grpEls.forEach(function(g){g.classList.add("collapsed");state.collapsed[g.dataset.gkey]=1;});save();});
+  $("bClearF").addEventListener("click",function(){
+    F={tool:"all",cat:"all",q:"",type:"all",dec:"all",core:false,top:false};$("q").value="";
+    if(TOOLS){document.querySelectorAll(".tooltab").forEach(function(x){x.classList.toggle("on",x.dataset.tool==="all");});}
+    buildPills();
+    ["segType","segDec"].forEach(function(id){$(id).querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x.dataset.v==="all");});});
+    $("tCore").classList.remove("on");$("tTop").classList.remove("on");updateSummary();applyFilter();
+  });
+  [["mCustomer","customer"],["mDate","date"],["mAttendees","attendees"]].forEach(function(p){var el=$(p[0]);el.value=state.meta[p[1]]||"";el.addEventListener("input",function(){state.meta[p[1]]=el.value;updateSummary();save();});});
+  $("bCsv").addEventListener("click",function(){download(CFG.filePrefix+"_判定_"+stamp()+".csv",toCSV(),"text/csv;charset=utf-8");toast("CSVを出力しました（UTF-8 BOM付き）");});
+  $("bMd").addEventListener("click",function(){download(CFG.filePrefix+"_議事録_"+stamp()+".md",toMarkdown(),"text/markdown;charset=utf-8");toast("Markdown議事録を出力しました");});
+  $("bMdCopy").addEventListener("click",function(){copyText(toMarkdown()).then(function(ok){toast(ok?"議事録（Markdown）をクリップボードにコピーしました":"コピーに失敗しました。Markdown議事録のダウンロードをご利用ください");});});
+  $("bJson").addEventListener("click",function(){var o={schema:CFG.schema,exportedAt:new Date().toISOString(),totalItems:ITEMS.length,meta:state.meta,decisions:state.decisions,values:state.values,notes:state.notes};download(CFG.filePrefix+"_回答_"+stamp()+".json",JSON.stringify(o,null,2),"application/json");toast("JSONを出力しました");});
+  $("bJsonIn").addEventListener("click",function(){$("fJson").click();});
+  $("fJson").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var obj=JSON.parse(rd.result);var n=importJSON(obj);ITEMS.forEach(function(i){paintRow(i.id);});[["mCustomer","customer"],["mDate","date"],["mAttendees","attendees"]].forEach(function(p){$(p[0]).value=state.meta[p[1]]||"";});refresh();toast("インポート完了："+n+" 件の判定を読み込みました");}catch(err){toast("JSONの読み込みに失敗しました："+err.message);}finally{e.target.value="";}};rd.readAsText(f,"utf-8");});
+  $("bPrint").addEventListener("click",function(){updateSummary();window.print();});
+  var resetArm=0;
+  $("bReset").addEventListener("click",function(){var now=Date.now();if(now-resetArm>5000){resetArm=now;toast("本当にすべてリセットする場合は、5秒以内にもう一度押してください");return;}resetArm=0;state.decisions={};state.notes={};state.values={};ITEMS.forEach(function(i){paintRow(i.id);});refresh();toast("回答をリセットしました");});
+  window.addEventListener("beforeprint",updateSummary);
+}
+function init(){
+  load(); buildToolTabs(); buildTypeSeg(); buildPills(); build();
+  $("hdrTotal").textContent=ITEMS.length;
+  ITEMS.forEach(function(i){paintRow(i.id);});
+  bind(); updateSummary(); applyFilter();
+  if(state.updatedAt) $("savedAt").textContent="前回の保存："+fmtTime(new Date(state.updatedAt))+"（自動保存）";
+}
+init();
+
+</script>
+</body>
+</html>
