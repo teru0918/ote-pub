@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zscaler Endpoint AI Security ｜ Resource Policies 判定ワークショップ</title>
+<style>:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#1e293b; --ink2:#475569; --ink3:#64748b;
+  --line:#e2e8f0; --line2:#cbd5e1;
+  --brand:#0b4f8a; --brand2:#0f6cbd; --brandSoft:#e8f1fb; --navy:#0a2540;
+  --yes:#15803d; --yesBg:#dcfce7; --no:#b91c1c; --noBg:#fee2e2;
+  --tbd:#b45309; --tbdBg:#fef3c7; --und:#94a3b8;
+  --crit:#b91c1c; --high:#c2410c; --med:#a16207; --struct:#475569;
+  --radius:10px; --shadow:0 1px 2px rgba(15,23,42,.06),0 2px 8px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1480px;margin:0 auto;padding:0 28px}
+header.top{background:linear-gradient(120deg,var(--navy) 0%,#0b3a66 55%,var(--brand2) 100%);color:#fff;padding:26px 0 22px}
+.top h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em}
+.top .sub{margin-top:4px;color:#cfe0f3;font-size:13px}
+.top .row{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:10px;margin-top:16px}
+.meta label{display:block;font-size:11px;color:#b9d0ea;margin-bottom:3px;letter-spacing:.04em}
+.meta input{width:100%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:7px 10px;color:#fff;outline:none}
+.meta input::placeholder{color:#9db7d4}
+.meta input:focus{background:rgba(255,255,255,.18);border-color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:620px}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--brand2);color:var(--brand2)}
+.top .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
+.top .btn:hover{background:#fff;color:var(--brand)}
+.top .btn.danger:hover{color:var(--no)}
+.saved{font-size:12px;color:#b9d0ea;margin-top:8px;text-align:right}
+.dash{margin-top:-1px;padding:20px 0 6px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;cursor:pointer;transition:.15s}
+.card:hover{border-color:var(--line2);transform:translateY(-1px)}
+.card .k{font-size:12px;color:var(--ink3);font-weight:600}
+.card .v{font-size:28px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.card .p{font-size:12px;color:var(--ink3)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--brand))}
+.card.total{--c:var(--navy)} .card.yes{--c:var(--yes)} .card.no{--c:var(--no)} .card.tbd{--c:var(--tbd)} .card.und{--c:var(--und)}
+.card.active{outline:2px solid var(--c);outline-offset:-1px}
+.progress{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;box-shadow:var(--shadow)}
+.progress .lbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);margin-bottom:7px;gap:12px;flex-wrap:wrap}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:#eef2f7}
+.bar span{display:block;height:100%;transition:width .3s}
+.bar .yes{background:var(--yes)} .bar .no{background:var(--no)} .bar .tbd{background:var(--tbd)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink3);margin-top:7px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.filters{position:sticky;top:0;z-index:20;background:rgba(245,247,250,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 0 10px;margin-top:14px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer;font-size:12.5px;display:inline-flex;gap:6px;align-items:center;transition:.15s}
+.pill:hover{border-color:var(--brand2)}
+.pill .n{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.pill .mini{width:34px;height:4px;border-radius:9px;background:#e5eaf1;overflow:hidden;display:inline-block}
+.pill .mini b{display:block;height:100%;background:var(--yes)}
+.pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.pill.on .n{color:#cfe0f3}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;border:1px solid var(--line2);border-radius:8px;padding:8px 12px 8px 32px;background:#fff;outline:none}
+.search input:focus{border-color:var(--brand2);box-shadow:0 0 0 3px var(--brandSoft)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink3)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:7px 10px;font-size:12.5px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--brandSoft);color:var(--brand);font-weight:700}
+.seglbl{font-size:11px;color:var(--ink3);margin-right:-4px}
+.toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #f3d27a;background:#fffbeb;color:#92400e;border-radius:8px;padding:7px 11px;cursor:pointer;font-size:12.5px;font-weight:600}
+.toggle.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.bulkbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px;font-size:12.5px;color:var(--ink2)}
+.bulkbar .count{font-weight:700;color:var(--ink)}
+.sbtn{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:4px 9px;font-size:12px;cursor:pointer}
+.sbtn:hover{border-color:var(--brand2);color:var(--brand2)}
+.sbtn.yes:hover{border-color:var(--yes);color:var(--yes)}
+.sbtn.no:hover{border-color:var(--no);color:var(--no)}
+.sbtn.tbd:hover{border-color:var(--tbd);color:var(--tbd)}
+main{padding:16px 0 60px}
+section.cat{margin-top:22px}
+.cathead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--brand);padding-bottom:6px}
+.cathead h2{margin:0;font-size:18px;color:var(--navy)}
+.cathead .jp{font-size:13px;color:var(--ink2)}
+.cathead .stat{margin-left:auto;font-size:12px;color:var(--ink3)}
+.catnote{margin:10px 0 0;background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--brand2);border-radius:8px;padding:10px 14px;font-size:12.5px;color:var(--ink2)}
+.catnote code,.desc code,.q code{background:#eef2f7;border-radius:4px;padding:0 4px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;color:#0b3a66}
+.ops{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ops span{background:#fff;border:1px solid var(--line2);border-radius:5px;padding:1px 7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+.grp{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.grphead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;flex-wrap:wrap}
+.grphead .chev{transition:transform .2s;color:var(--ink3);font-size:12px;width:12px}
+.grp.collapsed .chev{transform:rotate(-90deg)}
+.grp.collapsed .grpbody{display:none}
+.grphead h3{margin:0;font-size:14.5px;color:var(--ink)}
+.grphead .gc{font-size:12px;color:var(--ink3)}
+.grphead .gbulk{margin-left:auto;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.grphead .gbulk .t{font-size:11.5px;color:var(--ink3);margin-right:2px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:11.5px;color:var(--ink3);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;letter-spacing:.02em}
+td{padding:10px;border-bottom:1px solid #eef2f7;vertical-align:top}
+tr:last-child td{border-bottom:0}
+col.c-id{width:74px} col.c-name{width:22%} col.c-desc{width:24%} col.c-q{width:24%} col.c-dec{width:210px} col.c-note{width:auto}
+tr.item:hover td{background:#fafcff}
+tr.item.d-yes td:first-child{box-shadow:inset 4px 0 0 var(--yes)}
+tr.item.d-no td:first-child{box-shadow:inset 4px 0 0 var(--no)}
+tr.item.d-tbd td:first-child{box-shadow:inset 4px 0 0 var(--tbd)}
+.iid{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--ink3)}
+.nm{font-weight:650;color:var(--ink);word-break:break-word}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.b{font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px;letter-spacing:.03em;border:1px solid}
+.b.critical{color:var(--crit);border-color:#fecaca;background:#fef2f2}
+.b.high{color:var(--high);border-color:#fed7aa;background:#fff7ed}
+.b.medium{color:var(--med);border-color:#fde68a;background:#fefce8}
+.b.struct{color:var(--struct);border-color:var(--line2);background:#f8fafc}
+.b.core{color:#92400e;border-color:#fcd34d;background:#fffbeb}
+.b.core.top{color:#fff;border-color:#d97706;background:#d97706}
+.b.po{color:#6d28d9;border-color:#ddd6fe;background:#f5f3ff}
+.desc,.q{font-size:13px;color:var(--ink2);word-break:break-word}
+.q{color:var(--ink)}
+.dec{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.dec button{border:1px solid var(--line2);background:#fff;border-radius:7px;padding:5px 4px;font-size:11.5px;cursor:pointer;transition:.12s;line-height:1.35}
+.dec button:hover{border-color:var(--ink3)}
+.dec button.yes.on{background:var(--yes);border-color:var(--yes);color:#fff}
+.dec button.no.on{background:var(--no);border-color:var(--no);color:#fff}
+.dec button.tbd.on{background:var(--tbd);border-color:var(--tbd);color:#fff}
+.dec button.yes:not(.on):hover{color:var(--yes);border-color:var(--yes)}
+.dec button.no:not(.on):hover{color:var(--no);border-color:var(--no)}
+.dec button.tbd:not(.on):hover{color:var(--tbd);border-color:var(--tbd)}
+.decprint{display:none}
+textarea.note{width:100%;min-height:58px;resize:vertical;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12.5px;background:#fcfdff;outline:none}
+textarea.note:focus{border-color:var(--brand2);box-shadow:0 0 0 3px var(--brandSoft);background:#fff}
+.noteprint{display:none;white-space:pre-wrap;font-size:12px}
+.empty{text-align:center;color:var(--ink3);padding:40px;background:#fff;border:1px dashed var(--line2);border-radius:var(--radius);margin-top:20px;display:none}
+mark{background:#fde68a;color:inherit;border-radius:2px;padding:0 1px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{color:var(--ink3);font-size:12px;padding:20px 0 40px;border-top:1px solid var(--line)}
+.printhead{display:none}
+@media (max-width:1100px){.cards{grid-template-columns:repeat(3,1fr)} col.c-desc,col.c-q{width:20%}}
+@media (max-width:760px){.meta{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)} table,tbody,tr,td{display:block} thead{display:none} td{border:0;padding:6px 12px} tr.item{border-bottom:1px solid var(--line);padding:6px 0}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:10.5px}
+  .wrap{max-width:none;padding:0}
+  header.top,.filters,.actions,.gbulk,.chev,.noprint,.toast{display:none!important}
+  .printhead{display:block;border-bottom:2px solid #0b4f8a;margin-bottom:8px;padding-bottom:6px}
+  .printhead h1{font-size:16px;margin:0;color:#0a2540}
+  .printhead div{font-size:11px;color:#475569}
+  .card{box-shadow:none;padding:6px 10px}.card .v{font-size:18px}
+  .progress{box-shadow:none}
+  .grp{box-shadow:none;break-inside:auto;border-color:#cbd5e1}
+  .grp.collapsed .grpbody{display:block}
+  tr{break-inside:avoid}
+  td,th{padding:4px 6px}
+  .dec{display:none}.decprint{display:inline-block;font-weight:700}
+  textarea.note{display:none}.noteprint{display:block}
+  col.c-dec{width:90px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ---- 追加スタイル（3ワークショップ共通） ---- */
+.tooltabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line2)}
+.tooltab{border:1px solid var(--line2);background:#fff;border-radius:9px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:650;display:inline-flex;flex-direction:column;gap:2px;transition:.15s;text-align:left;min-width:120px}
+.tooltab:hover{border-color:var(--brand2)}
+.tooltab .tn{font-size:11px;font-weight:500;color:var(--ink3);font-variant-numeric:tabular-nums}
+.tooltab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tooltab.on .tn{color:#b9d0ea}
+.tooltab .tbar{height:3px;border-radius:9px;background:#e5eaf1;overflow:hidden;display:block}
+.tooltab.on .tbar{background:rgba(255,255,255,.25)}
+.tooltab .tbar b{display:block;height:100%;background:var(--yes)}
+.b.tool{color:#0b3a66;border-color:#bcd3ee;background:#eef5fd}
+.b.ty{color:var(--struct);border-color:var(--line2);background:#f8fafc;font-weight:600}
+.spec{font-size:12.5px;color:var(--ink);word-break:break-word;background:#f8fafc;border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.spec .df{display:block;margin-top:3px;color:var(--ink3);font-size:12px}
+input.val{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12.5px;background:#fcfdff;outline:none;margin-bottom:5px}
+input.val:focus{border-color:var(--brand2);box-shadow:0 0 0 3px var(--brandSoft);background:#fff}
+.valprint{display:none;font-size:12px;font-weight:700;color:var(--brand)}
+col.c-spec{width:17%}
+col.c-name{width:17%}
+col.c-desc{width:19%}
+col.c-q{width:19%}
+.dec button{font-size:11px}
+@media print{.tooltabs{display:none!important} input.val{display:none} .valprint{display:block} col.c-spec{width:14%}}
+@media (max-width:1100px){col.c-spec{width:16%}}
+
+
+/* ===== Zscaler Policy JSON 出力 ===== */
+.btn.pjbtn{background:linear-gradient(120deg,#f59e0b,#f97316);color:#1f1300;border-color:#fbbf24;font-weight:700;box-shadow:0 1px 6px rgba(249,115,22,.45)}
+.btn.pjbtn:hover{filter:brightness(1.07)}
+.pjov{position:fixed;inset:0;background:rgba(10,37,64,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px}
+.pjov[hidden]{display:none}
+.pjbox{background:#fff;color:var(--ink);border-radius:12px;width:min(1280px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.pjhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 20px;background:linear-gradient(120deg,var(--navy),var(--brand2));color:#fff}
+.pjhead h2{margin:0;font-size:18px}
+.pjsubh{font-size:12px;color:#cfe0f3;margin-top:2px}
+.pjx{background:transparent;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0 6px}
+.pjbody{display:grid;grid-template-columns:380px 1fr;gap:0;min-height:0;flex:1;overflow:hidden}
+.pjform{padding:14px 18px;overflow:auto;border-right:1px solid var(--line);background:#f8fafc}
+.pjform h3{margin:14px 0 6px;font-size:13px;color:var(--brand);border-bottom:1px solid var(--line2);padding-bottom:3px}
+.pjform h3:first-child{margin-top:0}
+.pjform label{display:block;font-size:11.5px;color:var(--ink2);margin:8px 0 3px}
+.pjform input[type=text],.pjform input[type=number],.pjform select{width:100%;padding:6px 8px;border:1px solid var(--line2);border-radius:6px;background:#fff;font-size:13px}
+.pjform label.pjck{display:block;font-size:12.5px;color:var(--ink);margin:6px 0}
+.pjform label.pjck input{margin-right:6px}
+.pj2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pjlink{background:none;border:0;color:var(--brand2);font-size:11px;cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
+.pjnote{font-size:12px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:6px;padding:7px 9px;margin:4px 0 8px}
+.pjsub{font-size:11px;color:var(--ink3)}
+.pjpatrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.pjpat{font-size:11.5px;color:var(--ink3)}
+.pjpat.ok{color:var(--yes);font-weight:700}
+.pjprev{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.pjsum{padding:8px 16px;background:var(--brandSoft);font-size:12.5px;border-bottom:1px solid var(--line)}
+.pjtabs{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--line)}
+.pjtabs button{background:#fff;border:1px solid var(--line2);border-bottom:0;border-radius:6px 6px 0 0;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--ink2)}
+.pjtabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.pjn{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:rgba(0,0,0,.12);font-size:11px;text-align:center}
+.pjprev>div[id^=pjP_]{flex:1;min-height:0;overflow:auto}
+.pjpre{margin:0;padding:14px 16px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0f172a;color:#e2e8f0;white-space:pre;overflow:auto;min-height:100%;tab-size:2}
+.pjpane{padding:12px 16px;font-size:13px}
+.pjpane h4{margin:12px 0 4px;font-size:13px;color:var(--brand)}
+.pjhint{font-size:12.5px;color:var(--ink2);margin:4px 0 8px}
+.pjcnt{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pjchip{border:1px solid var(--line2);border-radius:14px;padding:2px 10px;font-size:12px;color:var(--ink3);background:#fff}
+.pjchip.on{border-color:var(--brand2);color:var(--brand);background:var(--brandSoft)}
+.pjchip.tot{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pjlist{margin:4px 0 8px;padding-left:18px}
+.pjlist li{margin:2px 0;font-size:12.5px}
+.pjlist.warn li{color:#9a3412}
+.pjtag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:8px;margin-right:6px}
+.pjtag.ok{background:var(--yesBg);color:var(--yes)}
+.pjtag.ng{background:var(--noBg);color:var(--no)}
+.pjtag.tbd{background:var(--tbdBg);color:var(--tbd)}
+.pjrow{margin-bottom:8px}
+.pjfoot{display:flex;align-items:center;gap:8px;padding:10px 18px;border-top:1px solid var(--line);background:#f8fafc}
+.pjspacer{flex:1}
+.btn.pjmini{background:#fff;color:var(--brand);border:1px solid var(--line2);padding:5px 10px;font-size:12px}
+.btn.pjprimary{background:var(--brand);color:#fff;border:1px solid var(--brand);font-weight:700;padding:7px 14px}
+body.pjopen{overflow:hidden}
+@media (max-width:900px){.pjbody{grid-template-columns:1fr;overflow:auto}.pjform{border-right:0;border-bottom:1px solid var(--line)}}
+@media print{.pjov{display:none!important}}
+
+textarea.pjpre{display:block;width:100%;height:100%;min-height:420px;border:0;resize:none;outline:none}
+.pjcopyhint{font-size:12px;background:#ecfdf5;color:#065f46;border-bottom:1px solid #a7f3d0;padding:6px 16px}
+#pjP_json{display:flex;flex-direction:column}
+.actions .hintline{flex-basis:100%;font-size:11px;color:#cfe0f3;margin-top:2px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <h1>Resource Policies 判定ワークショップ</h1>
+        <div class="sub">Zscaler Endpoint AI Security ｜ テナント「Terutoshi Ono - Demo」 /policies/resource から全量抽出（閲覧のみ・設定変更なし）｜ 全13カテゴリ・<span id="hdrTotal"></span>項目</div>
+        <div class="meta">
+          <div><label for="mCustomer">顧客名 / 案件名</label><input id="mCustomer" placeholder="例：〇〇株式会社 Claude Code全社展開"></div>
+          <div><label for="mDate">ディスカッション日</label><input id="mDate" type="date"></div>
+          <div><label for="mAttendees">参加者</label><input id="mAttendees" placeholder="例：CIO室 〇〇様、情報セキュリティ部 〇〇様"></div>
+        </div>
+      </div>
+      <div>
+        <div class="actions">
+          <button class="btn pjbtn" id="bPolicyJson" title="判定結果を Zscaler Resource Policy のJSONに変換">Zscaler Policy JSON出力</button>
+          <button class="btn" id="bCsv" title="UTF-8 BOM付きCSV（Excel対応）">CSVエクスポート</button>
+          <button class="btn" id="bMd">Markdown議事録</button>
+          <button class="btn" id="bMdCopy">議事録をコピー</button>
+          <button class="btn" id="bJson">JSON保存</button>
+          <button class="btn" id="bJsonIn">JSON読み込み</button>
+          <button class="btn" id="bPrint">印刷 / PDF</button>
+          <button class="btn danger" id="bReset">回答リセット</button>
+          <input type="file" id="fJson" accept=".json,application/json" hidden>
+        </div>
+        <div class="saved" id="savedAt">ブラウザ（localStorage）に自動保存されます</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="printhead"><h1>Resource Policies 判定結果</h1><div id="printMeta"></div></div>
+  <div class="dash">
+    <div class="cards">
+      <div class="card total" data-dec="all"><div class="k">総項目数</div><div class="v" id="cTotal">0</div><div class="p" id="pTotal"></div></div>
+      <div class="card yes" data-dec="yes"><div class="k">Yes（ポリシー化する／設定する）</div><div class="v" id="cYes">0</div><div class="p" id="pYes"></div></div>
+      <div class="card no" data-dec="no"><div class="k">No（設定しない／既定のまま）</div><div class="v" id="cNo">0</div><div class="p" id="pNo"></div></div>
+      <div class="card tbd" data-dec="tbd"><div class="k">要検討</div><div class="v" id="cTbd">0</div><div class="p" id="pTbd"></div></div>
+      <div class="card und" data-dec="none"><div class="k">未定</div><div class="v" id="cUnd">0</div><div class="p" id="pUnd"></div></div>
+    </div>
+    <div class="progress">
+      <div class="lbl"><span>判定進捗：<b id="progTxt"></b></span><span id="coreTxt"></span></div>
+      <div class="bar"><span class="yes" id="bYes"></span><span class="no" id="bNo"></span><span class="tbd" id="bTbd"></span></div>
+      <div class="legend"><span><i style="background:var(--yes)"></i>Yes（ポリシー化する／設定する）</span><span><i style="background:var(--no)"></i>No（設定しない／既定のまま）</span><span><i style="background:var(--tbd)"></i>要検討</span><span><i style="background:#eef2f7;border:1px solid #cbd5e1"></i>未定</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="filters">
+  <div class="wrap">
+    <div class="tooltabs" id="toolTabs" style="display:none"></div>
+    <div class="pills" id="pills"></div>
+    <div class="ctrl">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="キーワード検索（項目名・入力形式・動作説明・確認ポイント・メモ）">
+      </div>
+      <span class="seglbl">入力形式</span>
+      <div class="seg" id="segType"></div>
+      <span class="seglbl">判定</span>
+      <div class="seg" id="segDec">
+        <button data-v="all" class="on">すべて</button><button data-v="none">未定</button><button data-v="yes">設定する</button><button data-v="no">既定のまま／不要</button><button data-v="tbd">要検討</button>
+      </div>
+      <button class="toggle" id="tCore" title="Claude Code全社展開（許可したSkill・外部MCP・ツール以外をブロック／個人テナント利用防止）に直結する注目項目のみ表示">Claude Code統制コアのみ <span id="coreN"></span></button>
+      <button class="toggle" id="tTop" title="統制コアのうち「最終ゴール直結」「最重要」だけに絞り込み">さらに最優先のみ（最終ゴール直結＋最重要） <span id="topN"></span></button>
+    </div>
+    <div class="bulkbar">
+      <span>表示中 <span class="count" id="visN">0</span> 件</span>
+      <span style="color:var(--line2)">｜</span>
+      <span>表示中を一括：</span>
+      <button class="sbtn yes" data-bulk="yes">設定する</button>
+      <button class="sbtn no" data-bulk="no">既定のまま／不要</button>
+      <button class="sbtn tbd" data-bulk="tbd">要検討</button>
+      <button class="sbtn" data-bulk="">未定に戻す</button>
+      <span style="color:var(--line2)">｜</span>
+      <button class="sbtn" id="bExpand">すべて展開</button>
+      <button class="sbtn" id="bCollapse">すべて折りたたむ</button>
+      <button class="sbtn" id="bClearF">絞り込み解除</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="content"></div>
+  <div class="empty" id="empty">条件に一致する項目がありません。絞り込みを解除してください。</div>
+</main>
+<footer class="wrap">
+  出典：Zscaler Endpoint AI Security 管理画面「Resource Policies」（テナント：Terutoshi Ono - Demo）の実画面から抽出（閲覧のみ・設定変更なし）。顧客確認用ポイントは案件（Claude Code全社展開）向けの論点整理（提案者作成）です。<br>
+  本ファイルは外部通信なし・完全オフラインで動作します。判定・決定値・メモはブラウザに自動保存され、CSV／JSON／Markdownで持ち帰れます。
+</footer>
+<div class="pjov" id="pjModal" hidden>
+  <div class="pjbox" role="dialog" aria-modal="true" aria-labelledby="pjTitle">
+    <div class="pjhead">
+      <div><h2 id="pjTitle">Zscaler Resource Policy JSON 出力</h2>
+      <div class="pjsubh">判定結果（設定する）を、テナントの Resource Policy にそのまま投入できるJSONへ変換します（検証済みスキーマ準拠）。</div></div>
+      <button class="pjx" id="pjClose" aria-label="閉じる">×</button>
+    </div>
+    <div class="pjbody">
+      <div class="pjform">
+        <h3>ポリシー基本設定</h3>
+        <label>Policy Name <button class="pjlink" id="pjNameReset" type="button">顧客名・Generalの決定値から再設定</button></label>
+        <input id="pjName" type="text">
+        <label>Description</label>
+        <input id="pjDescr" type="text" placeholder="空欄で自動生成">
+        <div class="pj2">
+          <div><label>Priority（1–1000）</label><input id="pjPri" type="number" min="1" max="1000" step="1"></div>
+          <div><label>Status</label><select id="pjStatus"><option value="active">active</option><option value="draft">draft</option><option value="inactive">inactive</option></select></div>
+        </div>
+        <label class="pjck"><input type="checkbox" id="pjAll"> Apply to all users<br><span class="pjsub">assignments.tenant_wide（製品既定は Off。General の決定値があればそれを初期値にします）</span></label>
+        <label>Reason（ログに記録される理由）</label>
+        <input id="pjReason" type="text">
+        <label>End-User Message（任意・入力時のみ user_message を出力）</label>
+        <input id="pjUser" type="text" placeholder="空欄なら出力しません">
+
+        <h3>対象判定フィルタ</h3>
+        <label class="pjck"><input type="radio" name="pjIncl" value="yes"> 「設定する」のみ出力</label>
+        <label class="pjck"><input type="radio" name="pjIncl" value="yestbd"> 「設定する」＋「要検討」も含める</label>
+        <label class="pjck"><input type="checkbox" id="pjSkip"> エントリ値が未入力の match type は出力しない</label>
+
+        <div class="pjnote">MCP servers は Resource Catalog の Data list 必須で、実テナントのJSONが未確認のため自動展開しません。「警告・手動設定」タブで確認してください。</div>
+      </div>
+      <div class="pjprev">
+        <div class="pjsum" id="pjSum"></div>
+        <div class="pjtabs">
+          <button class="on" id="pjT_json" type="button">JSONプレビュー</button>
+          <button id="pjT_notes" type="button">警告・手動設定 <span class="pjn" id="pjTabNotesN">0</span></button>
+        </div>
+        <div id="pjP_json"><pre class="pjpre" id="pjOut"></pre></div>
+        <div id="pjP_notes" style="display:none"><div class="pjpane" id="pjNotes"></div></div>
+      </div>
+    </div>
+    <div class="pjfoot">
+      <span class="pjsub">※ テナント投入前に <code>POST /api/v1/policies/validate</code>（dry-run）での検証を推奨します。</span>
+      <span class="pjspacer"></span>
+      <button class="btn pjmini" id="pjClose2" type="button">閉じる</button>
+      <button class="btn pjprimary" id="pjCopy" type="button">JSONをコピー</button>
+      <button class="btn pjprimary" id="pjDl" type="button">.jsonをダウンロード</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+var CFG = {
+ "title": "Resource Policies",
+ "path": "/policies/resource",
+ "subsuffix": "全13カテゴリ・",
+ "yes": "Yes（ポリシー化する／設定する）",
+ "no": "No（設定しない／既定のまま）",
+ "yesS": "設定する",
+ "noS": "既定のまま／不要",
+ "footer": "出典：Zscaler Endpoint AI Security 管理画面「Resource Policies」（テナント：Terutoshi Ono - Demo）の実画面から抽出（閲覧のみ・設定変更なし）。顧客確認用ポイントは案件（Claude Code全社展開）向けの論点整理（提案者作成）です。",
+ "schema": "zscaler-resource-policies-workshop/v1",
+ "lsKey": "zscaler_resource_policies_workshop_v1",
+ "filePrefix": "Resource_Policies",
+ "totalNote": "13カテゴリ",
+ "types": {
+  "T": "トグル",
+  "S": "選択",
+  "N": "テキスト・数値",
+  "L": "リスト・複数行",
+  "G": "複合・その他"
+ },
+ "cats": [
+  {
+   "key": "LIST",
+   "label": "一覧画面・Defaults",
+   "jp": "/policies/resource の一覧画面とテナント共通の Policy defaults",
+   "note": "テナント共通の既定メッセージと一覧画面の構成です。ポリシー個別のメッセージがある場合はそちらが優先されます。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "GEN",
+   "label": "General",
+   "jp": "Resource Policy の基本情報",
+   "note": "名前・ステータス・優先度・説明の4項目です。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "ASSIGN",
+   "label": "Assignment",
+   "jp": "適用対象（ユーザー／グループ／デバイスグループ）",
+   "note": "誰の端末に適用するかを指定します。全員適用か、個別指定のどちらかです。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "EXCL",
+   "label": "Exclusions",
+   "jp": "除外対象（常に優先）",
+   "note": "割り当て済みでも常に除外される対象です。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "COND",
+   "label": "Conditions（共通）",
+   "jp": "Resource kind と共通入力項目",
+   "note": "7種類のResource kindから対象を選び、Action・Applies to・Entries・Match type・Reason等を設定します。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "MODELS",
+   "label": "Models",
+   "jp": "Resource kind：Models（ローカルAIモデル）",
+   "note": "Action は Quarantine / Delete。Applies to で「Listed entries」「All except listed」を選べます。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "SKILLS",
+   "label": "Skills",
+   "jp": "Resource kind：Skills",
+   "note": "Claude Code の Skill 統制の中心です。Action は Quarantine / Delete。Applies to で許可リスト型（All except listed）にできます。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "HOOKS",
+   "label": "Hooks",
+   "jp": "Resource kind：Hooks",
+   "note": "Action は Remove entry のみ。Hook コマンドの完全一致またはパターン一致で指定します。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "MCP",
+   "label": "MCP servers",
+   "jp": "Resource kind：MCP servers",
+   "note": "MCPサーバー許可リスト運用の中心です。Entries は Data list のみ。MCPサーバーのエントリがエージェント設定から削除されます。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "FILES",
+   "label": "Files & Directories",
+   "jp": "Resource kind：Files & Directories",
+   "note": "Path glob のみ。Action は Quarantine / Delete。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "PKG",
+   "label": "Packages",
+   "jp": "Resource kind：Packages",
+   "note": "Match type は Name / Path glob。Action は Quarantine / Delete。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "APP",
+   "label": "Applications",
+   "jp": "Resource kind：Applications",
+   "note": "Path glob のみ。Action は Quarantine / Delete。",
+   "tool": null,
+   "short": ""
+  },
+  {
+   "key": "COMMON",
+   "label": "共通ヘルプ・画面要素",
+   "jp": "全Resource kind共通のパス記法とフッター要素",
+   "note": "Path glob のヘルプ文とフッターの操作部です。",
+   "tool": null,
+   "short": ""
+  }
+ ]
+};
+var ITEMS = [
+ {
+  "id": "RP-001",
+  "cat": "LIST",
+  "sub": "一覧画面（/policies/resource）",
+  "tool": null,
+  "name": "Resource Policies 画面（タイトル・説明・VERSION）",
+  "t": "G",
+  "spec": "説明「Security policies enforced on AI models, files, packages, and applications discovered on managed devices.」／VERSION v160",
+  "df": "",
+  "desc": "管理対象デバイスで検出された AI モデル・Skill・Hook・MCPサーバー・ファイル・パッケージ・アプリを制御するポリシーの一覧画面です。",
+  "q": "「何が端末上に存在・実行してよいか」を制御するポリシー、という位置付け（AI Runtime Policy＝実行時の判定／Resource Policy＝端末上のリソースの隔離・削除）で顧客と認識を揃えられているか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-002",
+  "cat": "LIST",
+  "sub": "一覧画面（/policies/resource）",
+  "tool": null,
+  "name": "Search policies… / Defaults / New Policy",
+  "t": "G",
+  "spec": "検索ボックス「Search policies…」、Defaults ボタン、New Policy ボタン",
+  "df": "",
+  "desc": "ポリシー名の検索、テナント共通既定（Defaults）の編集、新規ポリシー作成の入口です。",
+  "q": "ポリシー数が増えたときの命名規則（例：RP-対象種別-対象部門）を決めておくか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-003",
+  "cat": "LIST",
+  "sub": "一覧画面（/policies/resource）",
+  "tool": null,
+  "name": "空状態「No policies yet」",
+  "t": "G",
+  "spec": "「Create your first resource policy to control what may exist and run on managed devices.」",
+  "df": "ポリシー0件",
+  "desc": "現状テナントにはResource Policyが未作成であることを示す初期表示です。",
+  "q": "初回ポリシーはPoC対象ユーザー／グループに限定して作成する運用でよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-004",
+  "cat": "LIST",
+  "sub": "Policy defaults（Defaults ダイアログ）",
+  "tool": null,
+  "name": "End-user message（テナント共通既定メッセージ）",
+  "t": "N",
+  "spec": "テキストエリア。プレースホルダ「e.g. This model was removed by your organization's AI policy. Contact IT for assistance.」",
+  "df": "空",
+  "desc": "ポリシーがリソースを隔離・削除した際、一致したルール側にメッセージが無い場合に端末へ表示する共通メッセージです。ルール個別のメッセージが優先され、空欄なら何も表示されません。",
+  "q": "利用者が「ポリシーで止まった」と分かる共通文面（問い合わせ先・申請窓口）を日本語／英語でどう書くか？",
+  "flag": "重要"
+ },
+ {
+  "id": "RP-005",
+  "cat": "GEN",
+  "sub": "General",
+  "tool": null,
+  "name": "Name *",
+  "t": "N",
+  "spec": "テキスト（必須）。プレースホルダ「Policy name…」",
+  "df": "空",
+  "desc": "ポリシー名です。",
+  "q": "命名規則（用途・対象・版）を決めるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-006",
+  "cat": "GEN",
+  "sub": "General",
+  "tool": null,
+  "name": "Status（Active / Draft / Inactive）",
+  "t": "S",
+  "spec": "3択ボタン：Active / Draft / Inactive",
+  "df": "Active",
+  "desc": "ポリシーの状態です。既定は Active のため、作成して保存した時点で対象に適用されます。",
+  "q": "PoCでは Draft で作成→レビュー後 Active とするか？ 誤隔離を避けるための段階導入手順は？",
+  "flag": "重要"
+ },
+ {
+  "id": "RP-007",
+  "cat": "GEN",
+  "sub": "General",
+  "tool": null,
+  "name": "Priority",
+  "t": "N",
+  "spec": "数値",
+  "df": "100",
+  "desc": "ポリシーの優先度です。複数ポリシーが同じ対象に該当した場合の評価順に関わります。",
+  "q": "全社標準ポリシーと部門例外ポリシーで優先度のレンジ（例：全社100／例外200）をどう分けるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-008",
+  "cat": "GEN",
+  "sub": "General",
+  "tool": null,
+  "name": "Description *",
+  "t": "N",
+  "spec": "テキスト（必須）。プレースホルダ「What does this policy enforce?」",
+  "df": "空",
+  "desc": "ポリシーの目的説明（必須）です。",
+  "q": "監査で説明できるよう、根拠（社内規程番号など）を記載するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-009",
+  "cat": "ASSIGN",
+  "sub": "Assignment",
+  "tool": null,
+  "name": "Apply to all users",
+  "t": "T",
+  "spec": "トグル（Off）。ツールチップ：登録済みの全デバイスに適用。ユーザー未サインインのデバイスも含み、その場合はデバイスグループ除外のみ有効",
+  "df": "Off",
+  "desc": "テナント内の全 enrolled デバイスに強制適用します。サインイン前のデバイスにも効くため、除外はデバイスグループ指定のみになります。",
+  "q": "全社一斉適用とするか、PoCグループから段階展開するか？ サインイン前の端末にも効いて良いか？",
+  "flag": "重要"
+ },
+ {
+  "id": "RP-010",
+  "cat": "ASSIGN",
+  "sub": "Assignment",
+  "tool": null,
+  "name": "Groups",
+  "t": "L",
+  "spec": "検索入力「Search groups…」",
+  "df": "空",
+  "desc": "適用するユーザーグループを指定します。",
+  "q": "ID基盤のどのグループ（例：Claude Code利用者）を対象にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-011",
+  "cat": "ASSIGN",
+  "sub": "Assignment",
+  "tool": null,
+  "name": "Users",
+  "t": "L",
+  "spec": "検索入力「Search users by email…」",
+  "df": "空",
+  "desc": "適用する個別ユーザー（メールアドレス）を指定します。",
+  "q": "PoC参加者を個人指定で始めるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-012",
+  "cat": "ASSIGN",
+  "sub": "Assignment",
+  "tool": null,
+  "name": "Device groups",
+  "t": "L",
+  "spec": "検索入力「Search device groups…」",
+  "df": "空",
+  "desc": "適用するデバイスグループを指定します。",
+  "q": "端末種別（開発用PC／貸与PC等）でスコープするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-013",
+  "cat": "ASSIGN",
+  "sub": "Assignment",
+  "tool": null,
+  "name": "未割り当て警告",
+  "t": "G",
+  "spec": "「Not assigned to any user, group, or device group. This policy will not apply to anyone.」",
+  "df": "表示のみ",
+  "desc": "対象を何も指定しないと誰にも適用されない旨の警告表示です。",
+  "q": "作成後に「誰にも効いていない」状態を防ぐ確認手順（テスト端末で効果確認）を入れるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-014",
+  "cat": "EXCL",
+  "sub": "Exclusions（折りたたみ）",
+  "tool": null,
+  "name": "Excluded groups",
+  "t": "L",
+  "spec": "グループ検索",
+  "df": "空",
+  "desc": "除外グループです。除外は常に優先され、グループやデバイスグループで割り当てられていても一致対象になりません。",
+  "q": "例外グループ（セキュリティ検証チーム、管理者等）を設けるか？ 例外承認フローは？",
+  "flag": "重要"
+ },
+ {
+  "id": "RP-015",
+  "cat": "EXCL",
+  "sub": "Exclusions（折りたたみ）",
+  "tool": null,
+  "name": "Excluded users",
+  "t": "L",
+  "spec": "ユーザー検索",
+  "df": "空",
+  "desc": "除外ユーザーです。",
+  "q": "個人単位の例外を許すか？ 期限・棚卸しのルールは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-016",
+  "cat": "EXCL",
+  "sub": "Exclusions（折りたたみ）",
+  "tool": null,
+  "name": "Excluded device groups",
+  "t": "L",
+  "spec": "デバイスグループ検索",
+  "df": "空",
+  "desc": "除外デバイスグループです。「Apply to all users」で未サインインの端末にも適用する場合は、この除外のみ有効です。",
+  "q": "検証用端末・サーバー等を除外するデバイスグループを用意するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-017",
+  "cat": "COND",
+  "sub": "Resource kind",
+  "tool": null,
+  "name": "Resource kind",
+  "t": "S",
+  "spec": "ドロップダウン7択：Models / Skills / Hooks / MCP servers / Files & Directories / Packages / Applications",
+  "df": "Models",
+  "desc": "ポリシーが制御する対象の種類を選択します。種類により選べる Action・Applies to・Match type が変わります。",
+  "q": "今回の優先対象は Skills と MCP servers でよいか？ 他の種類（Hooks 等）も初期スコープに含めるか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "RP-018",
+  "cat": "COND",
+  "sub": "Entries（共通入力）",
+  "tool": null,
+  "name": "Entries モード切替（Inline entries / Data list）",
+  "t": "S",
+  "spec": "トグル：Inline entries / Data list。Data list は Resource Catalog（/policies/catalogue）を参照。MCP servers は Data list のみ",
+  "df": "",
+  "desc": "エントリの指定方法です。Inline は Match type・Entry value・Label を直接入力、Data list は Resource Catalog のリストを参照します。",
+  "q": "許可リスト／拒否リストを Resource Catalog で一元管理し、複数ポリシーから参照する運用にするか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "RP-019",
+  "cat": "COND",
+  "sub": "Entries（共通入力）",
+  "tool": null,
+  "name": "Inline: Match type",
+  "t": "S",
+  "spec": "ドロップダウン（種類ごとに選択肢が異なる）",
+  "df": "種類ごとの先頭項目",
+  "desc": "インラインエントリの一致方式を選びます。各種類の選択肢は各Resource kindの項目を参照してください。",
+  "q": "一致方式は厳密（ハッシュ／署名）か、柔軟（名前／パス）か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-020",
+  "cat": "COND",
+  "sub": "Entries（共通入力）",
+  "tool": null,
+  "name": "Inline: Entry value",
+  "t": "N",
+  "spec": "テキスト",
+  "df": "空",
+  "desc": "一致させる値（ハッシュ、名前、パス、コマンド等）です。",
+  "q": "値の棚卸し元（誰が登録・更新するか）は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-021",
+  "cat": "COND",
+  "sub": "Entries（共通入力）",
+  "tool": null,
+  "name": "Inline: Label (optional)",
+  "t": "N",
+  "spec": "テキスト（任意）",
+  "df": "空",
+  "desc": "エントリに付ける任意のラベルです。",
+  "q": "申請番号や承認者名をラベルに残して監査可能にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-022",
+  "cat": "COND",
+  "sub": "Entries（共通入力）",
+  "tool": null,
+  "name": "Inline: Add entry / Remove entry",
+  "t": "G",
+  "spec": "ボタン",
+  "df": "",
+  "desc": "インラインエントリを追加・削除します。",
+  "q": "件数が増える場合はData list化するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-023",
+  "cat": "COND",
+  "sub": "Reason / End-User Message",
+  "tool": null,
+  "name": "Reason (shown in logs)",
+  "t": "N",
+  "spec": "テキスト。プレースホルダ「Why is this rule needed?」",
+  "df": "Blocked by company policy",
+  "desc": "ログ（イベント）に残る理由文です。",
+  "q": "監査・SOC向けに根拠が分かる文面（規程名・申請窓口）に変えるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-024",
+  "cat": "COND",
+  "sub": "Reason / End-User Message",
+  "tool": null,
+  "name": "End-User Message (shown on device)",
+  "t": "N",
+  "spec": "テキストエリア（任意）",
+  "df": "空（Settingsのグローバルメッセージを使用。両方未設定なら何も表示しない）",
+  "desc": "端末上でユーザーに表示するメッセージです。未入力ならDefaultsのEnd-user messageを使い、それも無ければ表示されません。",
+  "q": "利用者が次に何をすべきか（例外申請先URL等）を日本語で示すか？",
+  "flag": "重要"
+ },
+ {
+  "id": "RP-025",
+  "cat": "MODELS",
+  "sub": "Models",
+  "tool": null,
+  "name": "Action: Quarantine / Delete",
+  "t": "S",
+  "spec": "ボタン2択：Quarantine / Delete",
+  "df": "Quarantine",
+  "desc": "一致したモデルを隔離するか削除するかを選びます。",
+  "q": "個人利用のローカルLLMは隔離（復旧可能）か、削除まで行うか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-026",
+  "cat": "MODELS",
+  "sub": "Models",
+  "tool": null,
+  "name": "Applies to: Listed entries / All except listed",
+  "t": "S",
+  "spec": "ドロップダウン：Listed entries（一致したものだけに作用）／All except listed（エントリは承認済み、それ以外すべてに作用）",
+  "df": "Listed entries",
+  "desc": "ブロックリスト型か許可リスト型かを選びます。All except listed は許可モデル以外すべてが対象になります。",
+  "q": "承認済みモデルのみ許可する運用にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-027",
+  "cat": "MODELS",
+  "sub": "Models",
+  "tool": null,
+  "name": "Entries: Inline / Data list",
+  "t": "S",
+  "spec": "トグル（Inline entries / Data list）",
+  "df": "",
+  "desc": "指定方法の切替です。",
+  "q": "Resource Catalog連携にするか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-028",
+  "cat": "MODELS",
+  "sub": "Models",
+  "tool": null,
+  "name": "Match type: Model Signature (UMI)",
+  "t": "S",
+  "spec": "既定の選択肢。モデル詳細にある正確なUMI。ワイルドカード不可",
+  "df": "既定",
+  "desc": "モデル固有のUMIで厳密に一致させます。",
+  "q": "承認モデルのUMIを誰が収集するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-029",
+  "cat": "MODELS",
+  "sub": "Models",
+  "tool": null,
+  "name": "Match type: Name",
+  "t": "S",
+  "spec": "既定は大文字小文字を区別。「Ignore case」で無視可。`*` と `?` は `/` を越えない、`**` は `/` を越える",
+  "df": "",
+  "desc": "モデル名で一致させます。",
+  "q": "名称一致で十分か（なりすまし名のリスク）？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-030",
+  "cat": "MODELS",
+  "sub": "Models",
+  "tool": null,
+  "name": "Match type: Path glob",
+  "t": "S",
+  "spec": "例 `/Users/*/.ollama/models/blobs/**`",
+  "df": "",
+  "desc": "ファイルパスのグロブで一致させます（Windows/macOSは大小無視、Linuxは区別）。",
+  "q": "保存先ディレクトリ単位で一括制御するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-031",
+  "cat": "MODELS",
+  "sub": "Models",
+  "tool": null,
+  "name": "Ignore case in model names",
+  "t": "T",
+  "spec": "チェックボックス（Agent 0.5.118+）。ツールチップ：0.5.118未満のAgentは引き続き大文字小文字を区別",
+  "df": "Off",
+  "desc": "モデル名の大文字小文字を無視して一致させます。",
+  "q": "展開対象Agentのバージョンが0.5.118以上であることを確認できるか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-032",
+  "cat": "SKILLS",
+  "sub": "Skills",
+  "tool": null,
+  "name": "Action: Quarantine / Delete",
+  "t": "S",
+  "spec": "ボタン2択：Quarantine / Delete",
+  "df": "Quarantine",
+  "desc": "未許可Skillを隔離するか削除するかを選びます。",
+  "q": "未承認Skillの扱いは隔離（調査可能）か削除か？",
+  "flag": "最重要"
+ },
+ {
+  "id": "RP-033",
+  "cat": "SKILLS",
+  "sub": "Skills",
+  "tool": null,
+  "name": "Applies to: Listed entries / All except listed",
+  "t": "S",
+  "spec": "ドロップダウン：Listed entries（一致したものだけに作用）／All except listed（エントリは承認済み、それ以外すべてに作用）",
+  "df": "Listed entries",
+  "desc": "All except listed にすると承認Skill以外のすべてを隔離／削除でき、「許可したSkill以外をブロック」を実現します。",
+  "q": "許可Skillのみを実行可とするホワイトリスト運用にするか？ 申請・承認フローは？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "RP-034",
+  "cat": "SKILLS",
+  "sub": "Skills",
+  "tool": null,
+  "name": "Entries: Inline / Data list",
+  "t": "S",
+  "spec": "トグル（Inline entries / Data list）。Data list は Resource Catalog 参照",
+  "df": "",
+  "desc": "許可（または禁止）Skillの指定方法です。",
+  "q": "承認済みSkillをResource Catalogで一元管理するか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "RP-035",
+  "cat": "SKILLS",
+  "sub": "Skills",
+  "tool": null,
+  "name": "Match type: Content hash",
+  "t": "S",
+  "spec": "既定。Resource Catalog の git-tree 値。ワイルドカード不可",
+  "df": "既定",
+  "desc": "Skillの内容ハッシュで厳密一致させます。内容が変わると別物として扱われます。",
+  "q": "改変検知を重視しハッシュ固定にするか？ 更新時の再承認コストは許容できるか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "RP-036",
+  "cat": "SKILLS",
+  "sub": "Skills",
+  "tool": null,
+  "name": "Match type: Name",
+  "t": "S",
+  "spec": "デバイスが報告する名前と完全一致（大文字小文字含む）。`*` `?` 対応",
+  "df": "",
+  "desc": "Skill名で一致させます。",
+  "q": "名前一致の運用で同名偽装リスクを許容できるか？",
+  "flag": "重要"
+ },
+ {
+  "id": "RP-037",
+  "cat": "SKILLS",
+  "sub": "Skills",
+  "tool": null,
+  "name": "Match type: Path glob",
+  "t": "S",
+  "spec": "例 `/Users/*/.claude/skills/**`",
+  "df": "",
+  "desc": "配置パスで一致させます（ユーザー配下の Claude Skill 全体など）。",
+  "q": "ユーザー配下のSkill全体を一括対象にするか？",
+  "flag": "重要"
+ },
+ {
+  "id": "RP-038",
+  "cat": "HOOKS",
+  "sub": "Hooks",
+  "tool": null,
+  "name": "Action: Remove entry",
+  "t": "S",
+  "spec": "選択肢はRemove entryのみ",
+  "df": "Remove entry",
+  "desc": "一致したHookエントリを設定から取り除きます。",
+  "q": "ユーザー定義Hookを検知した際に除去する運用でよいか？",
+  "flag": "重要"
+ },
+ {
+  "id": "RP-039",
+  "cat": "HOOKS",
+  "sub": "Hooks",
+  "tool": null,
+  "name": "Entries: Inline / Data list",
+  "t": "S",
+  "spec": "トグル（Inline entries / Data list）",
+  "df": "",
+  "desc": "Hookコマンドの指定方法です。",
+  "q": "禁止Hookコマンドの管理場所は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-040",
+  "cat": "HOOKS",
+  "sub": "Hooks",
+  "tool": null,
+  "name": "Match type: Command",
+  "t": "S",
+  "spec": "既定。例 `curl -s https://example.test | sh`。大文字小文字・空白まで完全一致、パターン不可",
+  "df": "既定",
+  "desc": "Hookコマンド文字列を完全一致で特定します。",
+  "q": "既知の悪性コマンドを一件ずつ指定するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-041",
+  "cat": "HOOKS",
+  "sub": "Hooks",
+  "tool": null,
+  "name": "Match type: Command pattern",
+  "t": "S",
+  "spec": "例 `*curl*`。コマンドライン全体に対し大文字小文字区別。`*` `?` は `/` も越える。エスケープ文字なし",
+  "df": "",
+  "desc": "ワイルドカードでコマンドラインをパターン一致させます。",
+  "q": "`*curl*` のような広めのパターンで誤検知は許容できるか？",
+  "flag": "重要"
+ },
+ {
+  "id": "RP-042",
+  "cat": "MCP",
+  "sub": "MCP servers",
+  "tool": null,
+  "name": "Action: Remove entry",
+  "t": "S",
+  "spec": "選択肢はRemove entryのみ",
+  "df": "Remove entry",
+  "desc": "サーバーのエントリをエージェント設定から削除し起動しないようにします。起動中のサーバーはそのセッション再起動まで動作を継続。プラグイン／デスクトップ拡張／Zed拡張に同梱のサーバーは編集されません。",
+  "q": "既に動作中のセッションは再起動まで残る点、プラグイン同梱MCPは対象外である点を顧客は許容できるか？",
+  "flag": "最重要"
+ },
+ {
+  "id": "RP-043",
+  "cat": "MCP",
+  "sub": "MCP servers",
+  "tool": null,
+  "name": "Applies to: Listed entries / All except listed",
+  "t": "S",
+  "spec": "ドロップダウン。All except listed 警告：リストにない全MCPサーバーを、ポリシー対象の全デバイス・全AIツールで設定から削除。削除されたサーバーはデバイスに保管され、リストに載れば復元",
+  "df": "Listed entries",
+  "desc": "All except listed で承認済みMCPサーバー以外をすべて削除し、「許可した外部MCP以外をブロック」を実現します。",
+  "q": "許可MCPのみ有効とする運用に切り替えるか？ 業務で必要なMCPの洗い出しは済んでいるか？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "RP-044",
+  "cat": "MCP",
+  "sub": "MCP servers",
+  "tool": null,
+  "name": "Entries: Data list（のみ）",
+  "t": "L",
+  "spec": "Data list のみ表示（Inline なし）。Resource Catalog（/policies/catalogue）を参照",
+  "df": "",
+  "desc": "MCPサーバーの許可／禁止リストはResource Catalogのデータリストで管理します。",
+  "q": "MCPサーバーの承認リスト（名前・提供元）の維持管理者と更新頻度は？",
+  "flag": "最終ゴール直結"
+ },
+ {
+  "id": "RP-045",
+  "cat": "FILES",
+  "sub": "Files & Directories",
+  "tool": null,
+  "name": "Action: Quarantine / Delete",
+  "t": "S",
+  "spec": "ボタン2択：Quarantine / Delete",
+  "df": "Quarantine",
+  "desc": "一致したファイル／ディレクトリを隔離または削除します。",
+  "q": "不要な大容量モデル等は隔離で十分か？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-046",
+  "cat": "FILES",
+  "sub": "Files & Directories",
+  "tool": null,
+  "name": "Entries: Inline / Data list",
+  "t": "S",
+  "spec": "トグル（Inline entries / Data list）",
+  "df": "",
+  "desc": "指定方法の切替です。",
+  "q": "Data list化して再利用するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-047",
+  "cat": "FILES",
+  "sub": "Files & Directories",
+  "tool": null,
+  "name": "Match type: Path glob（のみ）",
+  "t": "S",
+  "spec": "例 `/Users/*/Downloads/*.gguf`。`*` は1セグメント内、`?` は1文字、`**` はフォルダを越える。Windows/macOSは大小無視、Linuxは区別",
+  "df": "Path glob",
+  "desc": "パスのグロブで一致させます。",
+  "q": "対象にすべきディレクトリ・拡張子（.gguf等）は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-048",
+  "cat": "PKG",
+  "sub": "Packages",
+  "tool": null,
+  "name": "Action: Quarantine / Delete",
+  "t": "S",
+  "spec": "ボタン2択：Quarantine / Delete",
+  "df": "Quarantine",
+  "desc": "一致したパッケージを隔離または削除します。",
+  "q": "既に導入済みの問題パッケージを自動処理してよいか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-049",
+  "cat": "PKG",
+  "sub": "Packages",
+  "tool": null,
+  "name": "Entries: Inline / Data list",
+  "t": "S",
+  "spec": "トグル（Inline entries / Data list）",
+  "df": "",
+  "desc": "指定方法の切替です。",
+  "q": "Setting ProfilesのPackage Blocklistとの使い分けは？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-050",
+  "cat": "PKG",
+  "sub": "Packages",
+  "tool": null,
+  "name": "Match type: Name",
+  "t": "S",
+  "spec": "既定。デバイスが報告する名前と完全一致（大文字小文字含む）。`*` `?` は `/` を越えない、`**` は越える",
+  "df": "既定",
+  "desc": "パッケージ名で一致させます。",
+  "q": "名前指定の対象範囲（バージョン等）は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-051",
+  "cat": "PKG",
+  "sub": "Packages",
+  "tool": null,
+  "name": "Match type: Path glob",
+  "t": "S",
+  "spec": "例 `/opt/homebrew/lib/**/site-packages/requests*`",
+  "df": "",
+  "desc": "インストールパスで一致させます。",
+  "q": "パス指定が必要な場面は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-052",
+  "cat": "APP",
+  "sub": "Applications",
+  "tool": null,
+  "name": "Action: Quarantine / Delete",
+  "t": "S",
+  "spec": "ボタン2択：Quarantine / Delete",
+  "df": "Quarantine",
+  "desc": "一致したアプリケーションを隔離または削除します。",
+  "q": "未承認のAIデスクトップアプリを自動で隔離するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-053",
+  "cat": "APP",
+  "sub": "Applications",
+  "tool": null,
+  "name": "Entries: Inline / Data list",
+  "t": "S",
+  "spec": "トグル（Inline entries / Data list）",
+  "df": "",
+  "desc": "指定方法の切替です。",
+  "q": "禁止アプリ一覧をカタログ化するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-054",
+  "cat": "APP",
+  "sub": "Applications",
+  "tool": null,
+  "name": "Match type: Path glob（のみ）",
+  "t": "S",
+  "spec": "例 `/Applications/*.app`",
+  "df": "Path glob",
+  "desc": "アプリのインストールパスで一致させます。",
+  "q": "対象アプリ（例：個人向けAIデスクトップアプリ）の一覧は？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-055",
+  "cat": "COMMON",
+  "sub": "Path glob 共通ヘルプ",
+  "tool": null,
+  "name": "Path glob 記法の共通ルール",
+  "t": "G",
+  "spec": "「* stays within one path segment; ? matches one character within a segment; ** crosses folders. Path globs follow each device's filesystem: case insensitively on Windows and macOS, case sensitively on Linux.」",
+  "df": "",
+  "desc": "`*` は1セグメント内、`?` は1文字、`**` はフォルダを跨ぎます。大文字小文字はWindows/macOSでは区別せず、Linuxでは区別します。",
+  "q": "OS混在環境でパス指定が正しく効くかテスト端末で確認するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-056",
+  "cat": "COMMON",
+  "sub": "画面フッター・JSON",
+  "tool": null,
+  "name": "New Policy ヘッダー（JSON / Close）",
+  "t": "G",
+  "spec": "ヘッダーに JSON ボタンと Close ボタン",
+  "df": "",
+  "desc": "フォームとJSONの切替入力が可能です（JSON入力で一括設定の入口になります）。",
+  "q": "HTMLでの検討結果をJSONで流し込む運用を採用するか？ ¦",
+  "flag": ""
+ },
+ {
+  "id": "RP-057",
+  "cat": "COMMON",
+  "sub": "画面フッター・JSON",
+  "tool": null,
+  "name": "Change note (optional) / Cancel / Save Policy",
+  "t": "N",
+  "spec": "フッター：変更メモ（プレースホルダ「Why this change? Shown in the version history.」）、Cancel、Save Policy",
+  "df": "空",
+  "desc": "変更理由をバージョン履歴に残せます。",
+  "q": "変更管理（承認者・チケット番号）をChange noteに必須記載とするか？ ¦",
+  "flag": ""
+ }
+];
+var CATS = CFG.cats;
+var TOOLS = CFG.tools || null;
+var TYPES = CFG.types;
+var DEC = {yes:CFG.yes, no:CFG.no, tbd:"要検討"};
+var LS_KEY = CFG.lsKey;
+var state = {decisions:{}, values:{}, notes:{}, meta:{customer:"",date:"",attendees:""}, collapsed:{}, updatedAt:null};
+var F = {tool:"all", cat:"all", q:"", type:"all", dec:"all", core:false, top:false};
+var rowEls = {}, grpEls = [], catEls = {};
+var catByKey = {}; CATS.forEach(function(c){catByKey[c.key]=c;});
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show");},2200);}
+function load(){
+  try{
+    var s=JSON.parse(localStorage.getItem(LS_KEY)||"null");
+    if(s&&typeof s==="object"){
+      state.decisions=s.decisions||{};
+      state.values=s.values||{};
+      state.notes=s.notes||{};
+      state.meta=Object.assign(state.meta,s.meta||{});
+      state.collapsed=s.collapsed||{};
+      state.updatedAt=s.updatedAt||null;
+    }
+  }catch(e){}
+}
+var saveTimer=null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    state.updatedAt=new Date().toISOString();
+    try{localStorage.setItem(LS_KEY,JSON.stringify(state));$("savedAt").textContent="自動保存済み："+fmtTime(new Date());}
+    catch(e){$("savedAt").textContent="自動保存に失敗しました（JSONエクスポートで保存してください）";}
+  },250);
+}
+function fmtTime(d){function p(n){return (n<10?"0":"")+n;}return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());}
+function codeify(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");}
+function flagBadge(it){
+  if(!it.flag) return "";
+  var top = it.flag!=="重要";
+  return '<span class="b core'+(top?' top':'')+'">★ '+esc(it.flag)+'</span>';
+}
+function toolName(it){return it.tool||"";}
+function build(){
+  var html="";
+  CATS.forEach(function(c){
+    var items=ITEMS.filter(function(i){return i.cat===c.key;});
+    if(!items.length) return;
+    var subs=[];items.forEach(function(i){var s=i.sub||c.label;if(subs.indexOf(s)<0)subs.push(s);});
+    html+='<section class="cat" data-cat="'+esc(c.key)+'" data-tool="'+esc(c.tool||"")+'"><div class="cathead"><h2>'+(c.tool?esc(c.tool)+' ／ ':'')+esc(c.label)+'</h2><span class="jp">'+esc(c.jp||"")+'・全'+items.length+'項目</span><span class="stat" data-catstat="'+esc(c.key)+'"></span></div>';
+    if(c.note) html+='<div class="catnote">'+c.note+'</div>';
+    subs.forEach(function(s){
+      var gi=items.filter(function(i){return (i.sub||c.label)===s;});
+      var gkey=c.key+"::"+s;
+      html+='<div class="grp" data-gkey="'+esc(gkey)+'"><div class="grphead"><span class="chev">▼</span><h3>'+esc(s)+'</h3><span class="gc" data-gcount="'+esc(gkey)+'"></span>'+
+        '<span class="gbulk"><span class="t">表示中を一括：</span><button class="sbtn yes" data-gbulk="yes">'+esc(CFG.yesS)+'</button><button class="sbtn no" data-gbulk="no">'+esc(CFG.noS)+'</button><button class="sbtn tbd" data-gbulk="tbd">要検討</button><button class="sbtn" data-gbulk="">クリア</button></span></div>';
+      html+='<div class="grpbody"><table><colgroup><col class="c-id"><col class="c-name"><col class="c-spec"><col class="c-desc"><col class="c-q"><col class="c-dec"><col class="c-note"></colgroup><thead><tr><th>ID</th><th>項目名（UI表記）</th><th>入力形式・既定値・選択肢</th><th>動作の説明</th><th>顧客確認用ポイント（何を決めるか）</th><th>判定</th><th>決定値・コメント</th></tr></thead><tbody>';
+      gi.forEach(function(it){
+        html+='<tr class="item" data-id="'+it.id+'"><td><div class="iid">'+it.id+'</div></td>'+
+          '<td><div class="nm">'+esc(it.name)+'</div><div class="badges">'+(it.tool?'<span class="b tool">'+esc(it.tool)+'</span>':'')+'<span class="b ty">'+esc(TYPES[it.t]||it.t)+'</span>'+flagBadge(it)+'</div></td>'+
+          '<td><div class="spec">'+codeify(it.spec)+(it.df?'<span class="df">既定：'+codeify(it.df)+'</span>':'')+'</div></td>'+
+          '<td><div class="desc">'+codeify(it.desc)+'</div></td>'+
+          '<td><div class="q">'+codeify(it.q)+'</div></td>'+
+          '<td><div class="dec"><button class="yes" data-d="yes">'+esc(CFG.yesS)+'</button><button class="no" data-d="no">'+esc(CFG.noS)+'</button><button class="tbd" data-d="tbd">要検討</button><button data-d="">未定</button></div><span class="decprint"></span></td>'+
+          '<td><input class="val" type="text" placeholder="決定値（設定する値・リスト等）" data-val="'+it.id+'"><div class="valprint"></div><textarea class="note" placeholder="例外条件・顧客コメント" data-note="'+it.id+'"></textarea><div class="noteprint"></div></td></tr>';
+      });
+      html+='</tbody></table></div></div>';
+    });
+    html+='</section>';
+  });
+  $("content").innerHTML=html;
+  ITEMS.forEach(function(it){
+    var tr=document.querySelector('tr.item[data-id="'+it.id+'"]');
+    it._search=(it.id+" "+it.name+" "+(it.tool||"")+" "+(it.sub||"")+" "+catByKey[it.cat].label+" "+it.spec+" "+(it.df||"")+" "+it.desc+" "+it.q+" "+(it.flag?"【"+it.flag+"】":"")).toLowerCase();
+    rowEls[it.id]={tr:tr,nm:tr.querySelector(".nm"),ta:tr.querySelector("textarea"),vi:tr.querySelector("input.val"),np:tr.querySelector(".noteprint"),vp:tr.querySelector(".valprint"),dp:tr.querySelector(".decprint"),btns:tr.querySelectorAll(".dec button"),item:it};
+  });
+  document.querySelectorAll(".grp").forEach(function(g){grpEls.push(g); if(state.collapsed[g.dataset.gkey]) g.classList.add("collapsed");});
+  document.querySelectorAll("section.cat").forEach(function(s){catEls[s.dataset.cat]=s;});
+}
+function buildTypeSeg(){
+  var h='<button data-v="all" class="on">すべて</button>';
+  Object.keys(TYPES).forEach(function(k){h+='<button data-v="'+k+'">'+esc(TYPES[k])+'</button>';});
+  $("segType").innerHTML=h;
+}
+function buildToolTabs(){
+  if(!TOOLS) return;
+  var el=$("toolTabs"); el.style.display="flex";
+  var h='<button class="tooltab on" data-tool="all">すべて<span class="tn" data-tn="all"></span><span class="tbar"><b data-tbar="all"></b></span></button>';
+  TOOLS.forEach(function(t){h+='<button class="tooltab" data-tool="'+esc(t.key)+'">'+esc(t.key)+'<span class="tn" data-tn="'+esc(t.key)+'"></span><span class="tbar"><b data-tbar="'+esc(t.key)+'"></b></span></button>';});
+  el.innerHTML=h;
+}
+function catsForTool(){return CATS.filter(function(c){return F.tool==="all"||!c.tool||c.tool===F.tool;});}
+function buildPills(){
+  if(TOOLS&&F.tool==="all"){ $("pills").innerHTML='<button class="pill on" data-cat="all">すべて <span class="n" data-pill="all"></span></button><span style="font-size:12px;color:var(--ink3);align-self:center">↑ ツールタブを選ぶと、そのツールのタブ（カテゴリ）で絞り込めます</span>'; return; }
+  var h='<button class="pill'+(F.cat==="all"?' on':'')+'" data-cat="all">すべて <span class="n" data-pill="all"></span></button>';
+  catsForTool().forEach(function(c){
+    var lbl=(TOOLS&&F.tool==="all"&&c.tool?c.short+"・":"")+c.label;
+    h+='<button class="pill'+(F.cat===c.key?' on':'')+'" data-cat="'+esc(c.key)+'">'+esc(lbl)+' <span class="n" data-pill="'+esc(c.key)+'"></span><span class="mini"><b data-pillbar="'+esc(c.key)+'"></b></span></button>';
+  });
+  $("pills").innerHTML=h;
+}
+function paintRow(id){
+  var r=rowEls[id], d=state.decisions[id]||"";
+  r.tr.classList.remove("d-yes","d-no","d-tbd"); if(d) r.tr.classList.add("d-"+d);
+  r.btns.forEach(function(b){b.classList.toggle("on",(b.dataset.d||"")===d);});
+  r.dp.textContent=d?DEC[d]:"未定";
+  var n=state.notes[id]||""; if(r.ta.value!==n) r.ta.value=n; r.np.textContent=n;
+  var v=state.values[id]||""; if(r.vi.value!==v) r.vi.value=v; r.vp.textContent=v?"決定値："+v:"";
+}
+function matches(it){
+  if(TOOLS&&F.tool!=="all"&&it.tool!==F.tool) return false;
+  if(F.cat!=="all"&&it.cat!==F.cat) return false;
+  if(F.type!=="all"&&it.t!==F.type) return false;
+  if(F.core&&!it.flag) return false;
+  if(F.top&&it.flag!=="最重要"&&it.flag!=="最終ゴール直結") return false;
+  var d=state.decisions[it.id]||"";
+  if(F.dec!=="all"){ if(F.dec==="none"){ if(d) return false; } else if(d!==F.dec) return false; }
+  if(F.q){
+    var hay=it._search+" "+(state.notes[it.id]||"").toLowerCase()+" "+(state.values[it.id]||"").toLowerCase();
+    var terms=F.q.toLowerCase().split(/\s+/).filter(Boolean);
+    for(var i=0;i<terms.length;i++) if(hay.indexOf(terms[i])<0) return false;
+  }
+  return true;
+}
+function highlight(r){
+  var name=r.item.name;
+  if(!F.q){r.nm.innerHTML=esc(name);return;}
+  var terms=F.q.split(/\s+/).filter(Boolean).map(function(t){return t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");});
+  var h=esc(name);
+  if(terms.length){try{var re=new RegExp("("+terms.join("|")+")","gi");h=h.replace(re,"<mark>$1</mark>");}catch(e){}}
+  r.nm.innerHTML=h;
+}
+function applyFilter(){
+  var vis=0;
+  ITEMS.forEach(function(it){var r=rowEls[it.id];var m=matches(it);r.tr.style.display=m?"":"none";if(m){vis++;highlight(r);}});
+  grpEls.forEach(function(g){
+    var n=0,t=0,dn=0;
+    g.querySelectorAll("tr.item").forEach(function(tr){t++;if(tr.style.display!=="none")n++;if(state.decisions[tr.dataset.id])dn++;});
+    g.style.display=n?"":"none";
+    g.querySelector("[data-gcount]").textContent=(n===t?t+"件":"表示 "+n+" / "+t+"件")+"・決定済 "+dn+"/"+t;
+  });
+  Object.keys(catEls).forEach(function(k){var s=catEls[k];var any=false;s.querySelectorAll(".grp").forEach(function(g){if(g.style.display!=="none")any=true;});s.style.display=any?"":"none";});
+  $("visN").textContent=vis; $("empty").style.display=vis?"none":"block";
+}
+function counts(list){var c={total:list.length,yes:0,no:0,tbd:0,none:0};list.forEach(function(it){var d=state.decisions[it.id];if(d)c[d]++;else c.none++;});return c;}
+function updateSummary(){
+  var c=counts(ITEMS),T=c.total;
+  function pct(n){return T?Math.round(n*1000/T)/10:0;}
+  $("cTotal").textContent=T; $("pTotal").textContent=CFG.totalNote;
+  $("cYes").textContent=c.yes; $("pYes").textContent=pct(c.yes)+"%";
+  $("cNo").textContent=c.no; $("pNo").textContent=pct(c.no)+"%";
+  $("cTbd").textContent=c.tbd; $("pTbd").textContent=pct(c.tbd)+"%";
+  $("cUnd").textContent=c.none; $("pUnd").textContent=pct(c.none)+"%";
+  $("bYes").style.width=pct(c.yes)+"%";
+  $("bNo").style.width=pct(c.no)+"%";
+  $("bTbd").style.width=pct(c.tbd)+"%";
+  var done=T-c.none; $("progTxt").textContent=done+" / "+T+" 件 決定済（"+pct(done)+"%）";
+  var core=ITEMS.filter(function(i){return i.flag;}), cc=counts(core);
+  $("coreTxt").textContent="★ Claude Code統制コア："+(cc.total-cc.none)+" / "+cc.total+" 件 決定済（"+CFG.yesS+" "+cc.yes+"・"+CFG.noS+" "+cc.no+"・要検討 "+cc.tbd+"）";
+  $("coreN").textContent="("+core.length+")";
+  var tp=ITEMS.filter(function(i){return i.flag==="最重要"||i.flag==="最終ゴール直結";}); $("topN").textContent="("+tp.length+")";
+  var pa=document.querySelector('[data-pill="all"]');
+  if(pa){ var base=ITEMS.filter(function(i){return !TOOLS||F.tool==="all"||i.tool===F.tool;}); var ba=counts(base); pa.textContent=(ba.total-ba.none)+"/"+ba.total; }
+  CATS.forEach(function(cat){
+    var ci=counts(ITEMS.filter(function(i){return i.cat===cat.key;}));
+    var dn=ci.total-ci.none;
+    var pe=document.querySelector('[data-pill="'+cat.key+'"]'); if(pe) pe.textContent=dn+"/"+ci.total;
+    var pb=document.querySelector('[data-pillbar="'+cat.key+'"]'); if(pb) pb.style.width=(ci.total?dn*100/ci.total:0)+"%";
+    var cs=document.querySelector('[data-catstat="'+cat.key+'"]'); if(cs) cs.textContent="決定済 "+dn+"/"+ci.total+"　（"+CFG.yesS+" "+ci.yes+"・"+CFG.noS+" "+ci.no+"・要検討 "+ci.tbd+"）";
+  });
+  if(TOOLS){
+    var ta=document.querySelector('[data-tn="all"]');
+    if(ta){ta.textContent=(T-c.none)+"/"+T+" 決定";document.querySelector('[data-tbar="all"]').style.width=(T?(T-c.none)*100/T:0)+"%";}
+    TOOLS.forEach(function(t){
+      var ti=counts(ITEMS.filter(function(i){return i.tool===t.key;}));
+      var te=document.querySelector('[data-tn="'+t.key+'"]'); if(te) te.textContent=(ti.total-ti.none)+"/"+ti.total+" 決定";
+      var tb=document.querySelector('[data-tbar="'+t.key+'"]'); if(tb) tb.style.width=(ti.total?(ti.total-ti.none)*100/ti.total:0)+"%";
+    });
+  }
+  document.querySelectorAll(".card").forEach(function(cd){cd.classList.toggle("active",cd.dataset.dec===F.dec&&F.dec!=="all");});
+  var m=state.meta;
+  $("printMeta").textContent=[m.customer?"顧客："+m.customer:"",m.date?"日付："+m.date:"",m.attendees?"参加者："+m.attendees:"","出力："+fmtTime(new Date()),"決定済 "+done+"/"+T].filter(Boolean).join("　｜　");
+}
+function setDecision(id,d){ if(d) state.decisions[id]=d; else delete state.decisions[id]; paintRow(id); }
+function refresh(){updateSummary();applyFilter();save();}
+function visibleIds(){return ITEMS.filter(matches).map(function(it){return it.id;});}
+function bulk(ids,d){
+  if(!ids.length){toast("対象の項目がありません");return;}
+  var label=d?DEC[d]:"未定（判定クリア）";
+  ids.forEach(function(id){setDecision(id,d);}); refresh(); toast(ids.length+" 件を「"+label+"」に設定しました");
+}
+function stamp(){var d=new Date();function p(n){return (n<10?"0":"")+n;}return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes());}
+function download(name,content,type){var blob=new Blob([content],{type:type});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function csvCell(v){v=String(v==null?"":v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function specText(it){return it.spec+(it.df?"（既定："+it.df+"）":"");}
+function toCSV(){
+  var head=["ID","ツール","カテゴリ／タブ","サブカテゴリ","項目名（UI表記）","入力形式","入力形式・既定値・選択肢","注目フラグ","動作の説明","顧客確認用ポイント","判定","決定値","顧客コメント・例外条件"];
+  var lines=[head.map(csvCell).join(",")];
+  ITEMS.forEach(function(it){
+    var d=state.decisions[it.id];
+    lines.push([it.id,it.tool||"",catByKey[it.cat].label,it.sub||"",it.name,TYPES[it.t]||it.t,specText(it),it.flag?"【"+it.flag+"】":"",it.desc,it.q,d?DEC[d]:"未定",state.values[it.id]||"",state.notes[it.id]||""].map(csvCell).join(","));
+  });
+  return "\uFEFF"+lines.join("\r\n");
+}
+function mdCell(s){return String(s==null?"":s).replace(/\|/g,"\\|").replace(/\r?\n/g,"<br>");}
+function toMarkdown(){
+  var m=state.meta,c=counts(ITEMS),T=c.total,done=T-c.none,L=[];
+  function pct(n){return T?(Math.round(n*1000/T)/10)+"%":"0%";}
+  L.push("# Zscaler Endpoint AI Security｜"+CFG.title+" 判定結果（議事録）","");
+  L.push("- 顧客 / 案件："+(m.customer||"（未入力）"));
+  L.push("- 日付："+(m.date||"（未入力）"));
+  L.push("- 参加者："+(m.attendees||"（未入力）"));
+  L.push("- 出典：テナント「Terutoshi Ono - Demo」"+CFG.title+"（"+CFG.totalNote+"・"+T+"項目）");
+  L.push("- 出力日時："+fmtTime(new Date()),"");
+  L.push("## 1. 全体サマリ","","| 区分 | 件数 | 割合 |","| :--- | ---: | ---: |");
+  L.push("| "+CFG.yes+" | "+c.yes+" | "+pct(c.yes)+" |","| "+CFG.no+" | "+c.no+" | "+pct(c.no)+" |","| 要検討 | "+c.tbd+" | "+pct(c.tbd)+" |","| 未定 | "+c.none+" | "+pct(c.none)+" |","| **合計（決定済 "+done+"）** | **"+T+"** | "+pct(done)+" 決定 |","");
+  var core=ITEMS.filter(function(i){return i.flag;}),cc=counts(core);
+  L.push("**★ Claude Code統制コア（注目項目 "+cc.total+"件）**："+CFG.yesS+" "+cc.yes+" / "+CFG.noS+" "+cc.no+" / 要検討 "+cc.tbd+" / 未定 "+cc.none,"");
+  var sec=2;
+  if(TOOLS){
+    L.push("## "+(sec++)+". ツール別集計","","| ツール | 項目数 | "+CFG.yesS+" | "+CFG.noS+" | 要検討 | 未定 |","| :--- | ---: | ---: | ---: | ---: | ---: |");
+    TOOLS.forEach(function(t){var ti=counts(ITEMS.filter(function(i){return i.tool===t.key;}));L.push("| "+t.key+" | "+ti.total+" | "+ti.yes+" | "+ti.no+" | "+ti.tbd+" | "+ti.none+" |");});
+    L.push("");
+  }
+  L.push("## "+(sec++)+". カテゴリ／タブ別集計","","| "+(TOOLS?"ツール | ":"")+"カテゴリ／タブ | 項目数 | "+CFG.yesS+" | "+CFG.noS+" | 要検討 | 未定 |","| :--- | "+(TOOLS?":--- | ":"")+"---: | ---: | ---: | ---: | ---: |");
+  CATS.forEach(function(cat){var ci=counts(ITEMS.filter(function(i){return i.cat===cat.key;}));if(!ci.total)return;L.push("| "+(TOOLS?(cat.tool||"共通")+" | ":"")+cat.label+" | "+ci.total+" | "+ci.yes+" | "+ci.no+" | "+ci.tbd+" | "+ci.none+" |");});
+  L.push("");
+  [["yes",CFG.yes+"（決定事項）"],["tbd","要検討 — 持ち帰り・追加確認事項"],["no",CFG.no]].forEach(function(p){
+    var list=ITEMS.filter(function(i){return state.decisions[i.id]===p[0];});
+    L.push("## "+(sec++)+". "+p[1]+"（"+list.length+"件）","");
+    if(!list.length){L.push("_該当なし_","");return;}
+    L.push("| ID | "+(TOOLS?"ツール | ":"")+"カテゴリ／タブ | 項目名 | 注目 | 決定値 | 確認ポイント | メモ・例外条件 |","| :--- | "+(TOOLS?":--- | ":"")+":--- | :--- | :--- | :--- | :--- | :--- |");
+    list.forEach(function(it){L.push("| "+[it.id].concat(TOOLS?[it.tool||"共通"]:[]).concat([catByKey[it.cat].label,it.name,it.flag?"★"+it.flag:"",state.values[it.id]||"",it.q,state.notes[it.id]||""]).map(mdCell).join(" | ")+" |");});
+    L.push("");
+  });
+  var und=ITEMS.filter(function(i){return !state.decisions[i.id];});
+  L.push("## "+(sec++)+". 未定（"+und.length+"件）","");
+  if(und.length){CATS.forEach(function(cat){var u=und.filter(function(i){return i.cat===cat.key;});if(u.length)L.push("- **"+(cat.tool?cat.tool+" / ":"")+cat.label+"**（"+u.length+"件）："+u.map(function(i){return i.id+" "+i.name;}).join("、"));});}else L.push("_なし（全項目決定済）_");
+  L.push("");
+  return L.join("\n");
+}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(t).then(function(){return true;},function(){return fallbackCopy(t);});}
+  return Promise.resolve(fallbackCopy(t));
+}
+function fallbackCopy(t){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();return ok;}
+function importJSON(obj){
+  if(!obj||typeof obj!=="object"||(!obj.decisions&&!obj.notes&&!obj.values)) throw new Error("形式が不正です");
+  var valid={};ITEMS.forEach(function(i){valid[i.id]=1;});var n=0;
+  state.decisions={};state.notes={};state.values={};
+  Object.keys(obj.decisions||{}).forEach(function(k){if(valid[k]&&DEC[obj.decisions[k]]){state.decisions[k]=obj.decisions[k];n++;}});
+  Object.keys(obj.notes||{}).forEach(function(k){if(valid[k]&&obj.notes[k])state.notes[k]=String(obj.notes[k]);});
+  Object.keys(obj.values||{}).forEach(function(k){if(valid[k]&&obj.values[k])state.values[k]=String(obj.values[k]);});
+  if(obj.meta) state.meta=Object.assign({customer:"",date:"",attendees:""},obj.meta);
+  return n;
+}
+function bind(){
+  $("content").addEventListener("click",function(e){
+    var b=e.target.closest(".dec button");
+    if(b){var id=b.closest("tr").dataset.id;var d=b.dataset.d||"";setDecision(id,state.decisions[id]===d?"":d);refresh();return;}
+    var gb=e.target.closest("[data-gbulk]");
+    if(gb){e.stopPropagation();var g=gb.closest(".grp");var ids=[];g.querySelectorAll("tr.item").forEach(function(tr){if(tr.style.display!=="none")ids.push(tr.dataset.id);});bulk(ids,gb.dataset.gbulk);return;}
+    var h=e.target.closest(".grphead");
+    if(h&&!e.target.closest(".gbulk")){var gg=h.parentNode;gg.classList.toggle("collapsed");if(gg.classList.contains("collapsed"))state.collapsed[gg.dataset.gkey]=1;else delete state.collapsed[gg.dataset.gkey];save();}
+  });
+  $("content").addEventListener("input",function(e){
+    if(e.target.matches("textarea.note")){var id=e.target.dataset.note;var v=e.target.value;if(v)state.notes[id]=v;else delete state.notes[id];rowEls[id].np.textContent=v;save();}
+    else if(e.target.matches("input.val")){var id2=e.target.dataset.val;var v2=e.target.value;if(v2)state.values[id2]=v2;else delete state.values[id2];rowEls[id2].vp.textContent=v2?"決定値："+v2:"";save();}
+  });
+  $("pills").addEventListener("click",function(e){var p=e.target.closest(".pill");if(!p)return;F.cat=p.dataset.cat;document.querySelectorAll(".pill").forEach(function(x){x.classList.toggle("on",x===p);});applyFilter();});
+  if(TOOLS){
+    $("toolTabs").addEventListener("click",function(e){
+      var b=e.target.closest(".tooltab");if(!b)return;
+      F.tool=b.dataset.tool;F.cat="all";
+      document.querySelectorAll(".tooltab").forEach(function(x){x.classList.toggle("on",x===b);});
+      buildPills();updateSummary();applyFilter();
+    });
+  }
+  var qt;$("q").addEventListener("input",function(e){clearTimeout(qt);qt=setTimeout(function(){F.q=e.target.value.trim();applyFilter();},120);});
+  function seg(id,key){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;F[key]=b.dataset.v;$(id).querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});updateSummary();applyFilter();});}
+  seg("segType","type");seg("segDec","dec");
+  document.querySelectorAll(".card").forEach(function(cd){cd.addEventListener("click",function(){var v=cd.dataset.dec;F.dec=(F.dec===v?"all":v);$("segDec").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x.dataset.v===F.dec);});updateSummary();applyFilter();});});
+  $("tTop").addEventListener("click",function(){F.top=!F.top;this.classList.toggle("on",F.top);applyFilter();});
+  $("tCore").addEventListener("click",function(){F.core=!F.core;this.classList.toggle("on",F.core);applyFilter();});
+  document.querySelectorAll("[data-bulk]").forEach(function(b){b.addEventListener("click",function(){bulk(visibleIds(),b.dataset.bulk);});});
+  $("bExpand").addEventListener("click",function(){grpEls.forEach(function(g){g.classList.remove("collapsed");});state.collapsed={};save();});
+  $("bCollapse").addEventListener("click",function(){grpEls.forEach(function(g){g.classList.add("collapsed");state.collapsed[g.dataset.gkey]=1;});save();});
+  $("bClearF").addEventListener("click",function(){
+    F={tool:"all",cat:"all",q:"",type:"all",dec:"all",core:false,top:false};$("q").value="";
+    if(TOOLS){document.querySelectorAll(".tooltab").forEach(function(x){x.classList.toggle("on",x.dataset.tool==="all");});}
+    buildPills();
+    ["segType","segDec"].forEach(function(id){$(id).querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x.dataset.v==="all");});});
+    $("tCore").classList.remove("on");$("tTop").classList.remove("on");updateSummary();applyFilter();
+  });
+  [["mCustomer","customer"],["mDate","date"],["mAttendees","attendees"]].forEach(function(p){var el=$(p[0]);el.value=state.meta[p[1]]||"";el.addEventListener("input",function(){state.meta[p[1]]=el.value;updateSummary();save();});});
+  $("bCsv").addEventListener("click",function(){download(CFG.filePrefix+"_判定_"+stamp()+".csv",toCSV(),"text/csv;charset=utf-8");toast("CSVを出力しました（UTF-8 BOM付き）");});
+  $("bMd").addEventListener("click",function(){download(CFG.filePrefix+"_議事録_"+stamp()+".md",toMarkdown(),"text/markdown;charset=utf-8");toast("Markdown議事録を出力しました");});
+  $("bMdCopy").addEventListener("click",function(){copyText(toMarkdown()).then(function(ok){toast(ok?"議事録（Markdown）をクリップボードにコピーしました":"コピーに失敗しました。Markdown議事録のダウンロードをご利用ください");});});
+  $("bJson").addEventListener("click",function(){var o={schema:CFG.schema,exportedAt:new Date().toISOString(),totalItems:ITEMS.length,meta:state.meta,decisions:state.decisions,values:state.values,notes:state.notes};download(CFG.filePrefix+"_回答_"+stamp()+".json",JSON.stringify(o,null,2),"application/json");toast("JSONを出力しました");});
+  $("bJsonIn").addEventListener("click",function(){$("fJson").click();});
+  $("fJson").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var obj=JSON.parse(rd.result);var n=importJSON(obj);ITEMS.forEach(function(i){paintRow(i.id);});[["mCustomer","customer"],["mDate","date"],["mAttendees","attendees"]].forEach(function(p){$(p[0]).value=state.meta[p[1]]||"";});refresh();toast("インポート完了："+n+" 件の判定を読み込みました");}catch(err){toast("JSONの読み込みに失敗しました："+err.message);}finally{e.target.value="";}};rd.readAsText(f,"utf-8");});
+  $("bPrint").addEventListener("click",function(){updateSummary();window.print();});
+  var resetArm=0;
+  $("bReset").addEventListener("click",function(){var now=Date.now();if(now-resetArm>5000){resetArm=now;toast("本当にすべてリセットする場合は、5秒以内にもう一度押してください");return;}resetArm=0;state.decisions={};state.notes={};state.values={};ITEMS.forEach(function(i){paintRow(i.id);});refresh();toast("回答をリセットしました");});
+  window.addEventListener("beforeprint",updateSummary);
+}
+function init(){
+  load(); buildToolTabs(); buildTypeSeg(); buildPills(); build();
+  $("hdrTotal").textContent=ITEMS.length;
+  ITEMS.forEach(function(i){paintRow(i.id);});
+  bind(); updateSummary(); applyFilter();
+  if(state.updatedAt) $("savedAt").textContent="前回の保存："+fmtTime(new Date(state.updatedAt))+"（自動保存）";
+}
+/* ===== Zscaler Resource Policy JSON 出力（policy_json_schema_verified.md Section 2 準拠） ===== */
+var PJ_KEY = "zscaler_resource_policies_pj_v1";
+var PJ_REASON = "Blocked by company policy";
+var PJ_TODO = "<要入力>";
+var PJ_KINDS = [
+  {cat:"MODELS", kind:"model", label:"Models", defAction:"quarantine", defMatch:"umi", hasList:true,
+    action:"RP-025", list:"RP-026", mode:"RP-027", ignore:"RP-031",
+    matches:[{id:"RP-028", match:"umi", name:"Model Signature (UMI)"},{id:"RP-029", match:"name", name:"Name"},{id:"RP-030", match:"glob", name:"Path glob"}]},
+  {cat:"SKILLS", kind:"skill", label:"Skills", defAction:"quarantine", defMatch:"content_hash", hasList:true,
+    action:"RP-032", list:"RP-033", mode:"RP-034",
+    matches:[{id:"RP-035", match:"content_hash", name:"Content hash"},{id:"RP-036", match:"name", name:"Name"},{id:"RP-037", match:"glob", name:"Path glob"}]},
+  {cat:"HOOKS", kind:"hook", label:"Hooks", defAction:"remove_entry", defMatch:"command", hasList:false, forceAction:"remove_entry",
+    action:"RP-038", mode:"RP-039",
+    matches:[{id:"RP-040", match:"command", name:"Command"}],
+    unverified:[{id:"RP-041", name:"Command pattern", why:"検証済みスキーマの entries.match は Hooks では \"command\" のみです。Command pattern はテナントUIで設定してください。"}]},
+  {cat:"FILES", kind:"path", label:"Files & Directories", defAction:"quarantine", defMatch:"glob", hasList:false,
+    action:"RP-045", mode:"RP-046",
+    matches:[{id:"RP-047", match:"glob", name:"Path glob"}]},
+  {cat:"PKG", kind:"package", label:"Packages", defAction:"quarantine", defMatch:"name", hasList:false,
+    action:"RP-048", mode:"RP-049",
+    matches:[{id:"RP-050", match:"name", name:"Name"},{id:"RP-051", match:"glob", name:"Path glob"}]},
+  {cat:"APP", kind:"app", label:"Applications", defAction:"quarantine", defMatch:"glob", hasList:false,
+    action:"RP-052", mode:"RP-053",
+    matches:[{id:"RP-054", match:"glob", name:"Path glob"}]}
+];
+var PJ_MCP_IDS = ["RP-042","RP-043","RP-044"];
+var PJ_POLICY_IDS = {name:"RP-005",status:"RP-006",priority:"RP-007",descr:"RP-008",apply:"RP-009",groups:"RP-010",users:"RP-011",devices:"RP-012",exGroups:"RP-014",exUsers:"RP-015",exDevices:"RP-016",reason:"RP-023",user:"RP-024",userDefault:"RP-004"};
+var PJ_USED = {};
+(function(){
+  function add(id){if(id)PJ_USED[id]=1;}
+  Object.keys(PJ_POLICY_IDS).forEach(function(k){add(PJ_POLICY_IDS[k]);});
+  PJ_KINDS.forEach(function(k){
+    add(k.action);add(k.list);add(k.mode);add(k.ignore);
+    (k.matches||[]).forEach(function(m){add(m.id);});
+    (k.unverified||[]).forEach(function(m){add(m.id);});
+  });
+  PJ_MCP_IDS.forEach(add);
+})();
+var pj = {tab:"json", last:null, touched:{}};
+function pjDefaults(){return {name:"",priority:100,status:"active",applyAll:false,reason:PJ_REASON,userMsg:"",incl:"yes",skipEmpty:false,descr:""};}
+var pjCfg = pjDefaults();
+function pjLoadCfg(){try{var s=JSON.parse(localStorage.getItem(PJ_KEY)||"null");if(s&&typeof s==="object"){pjCfg=Object.assign(pjDefaults(),s);["name","descr","priority","status","applyAll","reason","userMsg"].forEach(function(k){if(s[k]!=null&&s[k]!==""&&!(k==="applyAll"&&s[k]===false&&!s._applyTouched))pj.touched[k]=true;});}}catch(e){}}
+function pjSaveCfg(){try{localStorage.setItem(PJ_KEY,JSON.stringify(pjCfg));}catch(e){}}
+
+function pjHash7(str){
+  var h=2166136261>>>0,i;
+  for(i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+  var h2=Math.imul(h^0x9e3779b9,2246822519)>>>0;
+  var s=(h.toString(36)+h2.toString(36)).replace(/[^a-z0-9]/g,"x");
+  while(s.length<7)s+="0";
+  return s.slice(0,7);
+}
+function pjVal(id){return String(state.values[id]||"").trim();}
+function pjNote(id){return String(state.notes[id]||"").trim();}
+function pjText(id){return pjVal(id)||pjNote(id);}
+function pjSel(){var inc=pjCfg.incl==="yestbd"?{yes:1,tbd:1}:{yes:1};return function(id){return !!inc[state.decisions[id]];};}
+function pjItem(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null;}
+function pjSplit(s){return String(s||"").split(/[\n\r,;、，]+/).map(function(x){return x.trim();}).filter(Boolean);}
+function pjLow(s){return String(s||"").trim().toLowerCase();}
+function pjAction(val, kind){
+  if(kind.forceAction) return kind.forceAction;
+  var v=pjLow(val);
+  if(v&&/delete|削除/.test(v)&&!/quarantine|隔離/.test(v)) return "delete";
+  return kind.defAction||"quarantine";
+}
+function pjListMode(val){
+  var v=pjLow(val);
+  if(/all except|except listed|リスト以外|掲載以外|allow list|許可リスト/.test(v)) return "allow";
+  return "block";
+}
+function pjStatus(val){
+  var v=pjLow(val);
+  if(/draft|下書き/.test(v)) return "draft";
+  if(/inactive|無効/.test(v)) return "inactive";
+  return "active";
+}
+function pjToggleOn(id){
+  if(!pjSel()(id)) return false;
+  var v=pjLow(pjVal(id)||pjNote(id));
+  if(!v) return true;
+  if(/^(off|false|no|0|無効|しない|なし|不要)$/.test(v)||/(^|[^a-z])off([^a-z]|$)/.test(v)) return false;
+  return true;
+}
+function pjIsDataList(id){
+  if(!id) return false;
+  var v=pjLow(pjText(id)+" "+(pjItem(id)?pjItem(id).name:""));
+  if(!pjSel()(id)&&!pjVal(id)) return false;
+  return /data\s*list/.test(pjLow(pjText(id)));
+}
+function pjDefaultName(){
+  if(pjVal(PJ_POLICY_IDS.name)) return pjVal(PJ_POLICY_IDS.name);
+  var c=(state.meta.customer||"").trim();
+  return c?(c+" Resource Policy"):"Resource Policy";
+}
+function pjAutoDescr(){
+  if(pjVal(PJ_POLICY_IDS.descr)||pjNote(PJ_POLICY_IDS.descr)) return pjVal(PJ_POLICY_IDS.descr)||pjNote(PJ_POLICY_IDS.descr);
+  return "Resource Policies 判定ワークショップの結果から生成"+(state.meta.customer?"（"+state.meta.customer+"）":"");
+}
+function pjWorkshopBase(){
+  var b=pjDefaults();
+  b.name=pjDefaultName();
+  b.descr=pjAutoDescr();
+  var pri=parseInt(pjVal(PJ_POLICY_IDS.priority),10);
+  b.priority=(!isNaN(pri)?pri:100);
+  b.status=pjVal(PJ_POLICY_IDS.status)?pjStatus(pjVal(PJ_POLICY_IDS.status)):"active";
+  b.applyAll=pjToggleOn(PJ_POLICY_IDS.apply);
+  b.reason=pjText(PJ_POLICY_IDS.reason)||PJ_REASON;
+  b.userMsg=pjText(PJ_POLICY_IDS.user)||pjText(PJ_POLICY_IDS.userDefault)||"";
+  b.incl=pjCfg.incl||"yes";
+  b.skipEmpty=!!pjCfg.skipEmpty;
+  return b;
+}
+function pjApplyWorkshop(){
+  var b=pjWorkshopBase();
+  b.incl=pjCfg.incl||"yes";b.skipEmpty=!!pjCfg.skipEmpty;
+  pjCfg=b;pj.touched={};
+}
+
+function pjBuild(){
+  var c=pjCfg,sel=pjSel(),W=[],M=[],todo=0,used={};
+  var name=(c.name||"").trim()||pjDefaultName();
+  var pri=parseInt(c.priority,10);if(isNaN(pri))pri=100;pri=Math.max(1,Math.min(1000,pri));
+  var status=({active:1,draft:1,inactive:1})[c.status]?c.status:"active";
+  var reason=c.reason||PJ_REASON;
+  var userMsg=(c.userMsg||"").trim();
+  var descr=(c.descr||"").trim()||pjAutoDescr();
+  var rules=[],idsSeen={};
+
+  function uniqId(seed){
+    var id=pjHash7(seed),n=0;
+    while(idsSeen[id]){n++;id=pjHash7(seed+":"+n);}
+    idsSeen[id]=1;return id;
+  }
+  function pushManual(id,why){
+    var it=pjItem(id);if(!it||!sel(id))return;
+    M.push({id:id,cat:it.cat,name:it.name,why:why,dec:state.decisions[id],val:pjVal(id),note:pjNote(id)});
+  }
+
+  PJ_KINDS.forEach(function(k){
+    var matchSel=(k.matches||[]).filter(function(m){return sel(m.id);});
+    var core=sel(k.action)||sel(k.list)||sel(k.ignore)||matchSel.length>0;
+    var modeOnly=sel(k.mode)&&!core;
+    (k.unverified||[]).forEach(function(u){pushManual(u.id,u.why);});
+    if(sel(k.mode)&&pjIsDataList(k.mode)){
+      W.push(k.label+" の Entries が Data list です。検証済みスキーマで確認できたのは inline の entries[] のみのため、Data list の参照はJSONに含めていません。テナントUIで Data list を指定してください。");
+    }
+    if(modeOnly){
+      if(pjIsDataList(k.mode)) pushManual(k.mode,k.label+" は Data list 指定のみで、inline entries が無いためルールを出力していません。");
+      else pushManual(k.mode,k.label+" は Entries モードのみの選択です。Action か Match type を「設定する」にするとルールを出力します。");
+      return;
+    }
+    if(!core) return;
+
+    var entries=[],guessed=false;
+    matchSel.forEach(function(m){
+      var raw=pjText(m.id);
+      if(!raw){
+        if(c.skipEmpty){pushManual(m.id,"entries.value が未入力のため出力から除外（設定どおり）。");return;}
+        raw=PJ_TODO;todo++;
+      }
+      pjSplit(raw).forEach(function(v){entries.push({match:m.match,value:v});});
+    });
+    if(!entries.length){
+      if(c.skipEmpty&&matchSel.length){/* already noted */}
+      else if(!matchSel.length){
+        entries.push({match:k.defMatch,value:PJ_TODO});todo++;guessed=true;
+        W.push(k.label+" に Match type の選択が無いため、既定の match \""+k.defMatch+"\" とプレースホルダを仮置きしています。対象値を決定値またはメモに記入してください。");
+      }
+    }
+
+    var action=k.forceAction||pjAction(pjText(k.action),k);
+    var rule={id:uniqId(name+":"+k.kind),ruleType:"resource_control",kind:k.kind};
+    if(k.hasList) rule.list_mode=sel(k.list)?pjListMode(pjText(k.list)):"block";
+    rule.action=action;
+    if(entries.length) rule.entries=entries;
+    if(k.ignore&&pjToggleOn(k.ignore)) rule.case_insensitive=true;
+    rule.reason=reason;
+    if(userMsg) rule.user_message=userMsg;
+    rules.push(rule);
+    used[k.cat]=1;
+    if(guessed||entries.some(function(e){return e.value===PJ_TODO;})){/* counted in todo */}
+  });
+
+  PJ_MCP_IDS.forEach(function(id){
+    pushManual(id,"MCP servers は Resource Catalog の Data list 必須で、実テナントの resource_control JSON（kind や entries の形）が未確認のため自動出力していません。テナントUIで設定してください。");
+  });
+
+  ITEMS.forEach(function(it){
+    if(!sel(it.id)) return;
+    if(PJ_USED[it.id]) return;
+    M.push({id:it.id,cat:it.cat,name:it.name,why:"この項目はポリシーJSONの resource_control ルールに直接対応するフィールドではありません（画面説明・共通UI・フッター等）。必要ならテナントUIで確認してください。",dec:state.decisions[it.id],val:pjVal(it.id),note:pjNote(it.id)});
+  });
+
+  if(todo) W.push("entries.value が未入力の項目が "+todo+" 件あり、\""+PJ_TODO+"\" を仮置きしています。各行の「決定値」またはメモに対象値を記入してください（改行・カンマ区切りで複数エントリになります）。");
+  if(!rules.length) W.push("出力対象の resource_control ルールがありません。Models / Skills / Hooks / Files & Directories / Packages / Applications のいずれかで「設定する」を選んでください。");
+
+  var asg={};
+  if(c.applyAll) asg.tenant_wide=true;
+  function fillList(key,id,label){
+    var arr=[];
+    if(sel(id)){
+      arr=pjSplit(pjText(id));
+      if(!arr.length) W.push(label+" が「設定する」ですが値が未入力のため、空配列で出力しています。テナントではID指定が必要な場合があります。");
+    }
+    asg[key]=arr;
+  }
+  fillList("groups",PJ_POLICY_IDS.groups,"Groups");
+  fillList("users",PJ_POLICY_IDS.users,"Users");
+  fillList("device_groups",PJ_POLICY_IDS.devices,"Device groups");
+  asg.exclusions=[];
+  var exParts=[];
+  if(sel(PJ_POLICY_IDS.exGroups)){var exg=pjSplit(pjText(PJ_POLICY_IDS.exGroups));if(exg.length)exParts.push("groups: "+exg.join(", "));else exParts.push("Excluded groups（値なし）");}
+  if(sel(PJ_POLICY_IDS.exUsers)){var exu=pjSplit(pjText(PJ_POLICY_IDS.exUsers));if(exu.length)exParts.push("users: "+exu.join(", "));else exParts.push("Excluded users（値なし）");}
+  if(sel(PJ_POLICY_IDS.exDevices)){var exd=pjSplit(pjText(PJ_POLICY_IDS.exDevices));if(exd.length)exParts.push("device_groups: "+exd.join(", "));else exParts.push("Excluded device groups（値なし）");}
+  if(exParts.length) W.push("除外対象の値は検証済みスキーマで exclusions 要素の型が未確認のため、JSON では空配列にしています。テナントUIで指定してください（"+exParts.join(" ／ ")+"）");
+  if(!c.applyAll&&!asg.groups.length&&!asg.users.length&&!asg.device_groups.length){
+    W.push("「Apply to all users」がOFFで、Groups / Users / Device groups も空です。このままだと誰にも適用されない可能性があります。");
+  }
+
+  var obj={name:name,rules:{rules:rules,description:descr,status:status},priority:pri,enabled:status==="active",assignments:asg};
+  return {obj:obj,warn:W,manual:M,todo:todo,ruleN:rules.length,kinds:rules.map(function(r){return r.kind;})};
+}
+
+function pjNotesHtml(r){
+  var h="";
+  if(r.warn.length){h+='<h4>警告</h4><ul class="pjlist warn">';r.warn.forEach(function(w){h+='<li>'+esc(w)+'</li>';});h+='</ul>';}
+  if(r.manual.length){
+    h+='<h4>JSONに含まれない／手動設定が必要な選択項目（'+r.manual.length+'）</h4><ul class="pjlist">';
+    r.manual.forEach(function(m){
+      var extra=[m.dec==="tbd"?"要検討":"",m.val?"決定値："+m.val:"",m.note?"メモ："+m.note:""].filter(Boolean).join(" ／ ");
+      h+='<li><span class="pjsub">'+esc(m.id)+'</span> <b>'+esc(m.cat)+' / '+esc(m.name)+'</b><br><span class="pjsub">'+esc(m.why)+(extra?"（"+extra+"）":"")+'</span></li>';
+    });
+    h+='</ul>';
+  }
+  if(!r.warn.length&&!r.manual.length)h='<p class="pjhint">警告・手動設定項目はありません。</p>';
+  return h;
+}
+
+function pjRead(){
+  var c=pjCfg;
+  c.name=$("pjName").value;c.descr=$("pjDescr").value;c.priority=$("pjPri").value;c.status=$("pjStatus").value;
+  c.applyAll=$("pjAll").checked;c.reason=$("pjReason").value;c.userMsg=$("pjUser").value;
+  c.incl=document.querySelector('input[name="pjIncl"]:checked').value;
+  c.skipEmpty=$("pjSkip").checked;
+}
+function pjWrite(){
+  var c=pjCfg;
+  $("pjName").value=c.name;$("pjDescr").value=c.descr;$("pjPri").value=c.priority;$("pjStatus").value=c.status;
+  $("pjAll").checked=!!c.applyAll;$("pjReason").value=c.reason;$("pjUser").value=c.userMsg;
+  document.querySelector('input[name="pjIncl"][value="'+(c.incl==="yestbd"?"yestbd":"yes")+'"]').checked=true;
+  $("pjSkip").checked=!!c.skipEmpty;
+}
+function pjRender(){
+  var r=pj.last=pjBuild();
+  $("pjOut").textContent=JSON.stringify(r.obj,null,2);
+  var kinds=r.kinds.length?r.kinds.join(", "):"なし";
+  $("pjSum").innerHTML='ルール <b>'+r.ruleN+'</b> 件（'+esc(kinds)+'）｜ 警告 <b>'+r.warn.length+'</b> ｜ 手動設定 <b>'+r.manual.length+'</b> ｜ プレースホルダ <b>'+r.todo+'</b>';
+  $("pjTabNotesN").textContent=r.warn.length+r.manual.length;
+  $("pjNotes").innerHTML=pjNotesHtml(r);
+}
+function pjTab(t){
+  pj.tab=t;
+  ["json","notes"].forEach(function(k){
+    $("pjP_"+k).style.display=(k===t)?"":"none";
+    $("pjT_"+k).classList.toggle("on",k===t);
+  });
+}
+function pjFillFromWorkshopKeepFilter(){
+  var incl=pjCfg.incl,skip=pjCfg.skipEmpty;
+  pjApplyWorkshop();
+  pjCfg.incl=incl;pjCfg.skipEmpty=skip;
+}
+function pjOpen(){
+  var keepIncl=pjCfg.incl,keepSkip=pjCfg.skipEmpty;
+  var saved=Object.assign({},pjCfg);
+  pjFillFromWorkshopKeepFilter();
+  // ユーザーがモーダルで上書きした値は残す（再設定ボタンでリセット可）
+  Object.keys(pj.touched).forEach(function(k){if(saved[k]!=null)pjCfg[k]=saved[k];});
+  pjCfg.incl=keepIncl||"yes";pjCfg.skipEmpty=!!keepSkip;
+  pjWrite();pjRender();
+  $("pjModal").hidden=false;document.body.classList.add("pjopen");
+}
+function pjClose(){$("pjModal").hidden=true;document.body.classList.remove("pjopen");}
+function pjFileName(){
+  var n=(pj.last&&pj.last.obj.name||"policy").replace(/[\\\/:*?"<>|\s]+/g,"_").slice(0,60);
+  return "Zscaler_ResourcePolicy_"+n+"_"+stamp()+".json";
+}
+function pjInit(){
+  pjLoadCfg();
+  $("bPolicyJson").addEventListener("click",pjOpen);
+  $("pjClose").addEventListener("click",pjClose);
+  $("pjClose2").addEventListener("click",pjClose);
+  $("pjModal").addEventListener("mousedown",function(e){if(e.target===$("pjModal"))pjClose();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("pjModal").hidden)pjClose();});
+  ["pjName","pjDescr","pjPri","pjStatus","pjAll","pjReason","pjUser","pjSkip"].forEach(function(id){
+    var el=$(id),ev=(el.type==="checkbox"||el.tagName==="SELECT")?"change":"input";
+    var key={pjName:"name",pjDescr:"descr",pjPri:"priority",pjStatus:"status",pjAll:"applyAll",pjReason:"reason",pjUser:"userMsg",pjSkip:"skipEmpty"}[id];
+    el.addEventListener(ev,function(){pj.touched[key]=true;pjRead();pjSaveCfg();pjRender();});
+  });
+  document.querySelectorAll('input[name="pjIncl"]').forEach(function(el){el.addEventListener("change",function(){pjRead();pjSaveCfg();pjRender();});});
+  $("pjNameReset").addEventListener("click",function(){pjFillFromWorkshopKeepFilter();pjWrite();pjSaveCfg();pjRender();toast("顧客名と General の決定値から基本設定を再設定しました");});
+  ["json","notes"].forEach(function(k){$("pjT_"+k).addEventListener("click",function(){pjTab(k);});});
+  $("pjCopy").addEventListener("click",function(){pjRender();copyText($("pjOut").textContent).then(function(ok){toast(ok?"ポリシーJSONをクリップボードにコピーしました":"コピーに失敗しました。ダウンロードをご利用ください");});});
+  $("pjDl").addEventListener("click",function(){pjRender();download(pjFileName(),$("pjOut").textContent+"\n","application/json");toast("ポリシーJSONを出力しました");});
+}
+pjInit();
+init();
+
+</script>
+</body>
+</html>
